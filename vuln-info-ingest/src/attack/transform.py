@@ -6,12 +6,19 @@ are NULL. Each transform keeps only its own object types, so both silver tables 
 synced from the one raw change feed. The ATT&CK version and the soft-delete marker
 (date_removed) are carried through from the raw table.
 
-`view_sql` defines the per-type views over the silver tables.
+`view_sql` defines the per-type views over the silver tables. Links held in object
+properties rather than relationships (detection strategy -> analytics -> data
+components) and the external references are unnested from `raw` by the views.
 
 No module-level pyspark import — the transforms take a pyspark DataFrame at call
 time, so the module imports fine without a local Spark install."""
 
 _REFS = "try_variant_get(raw, '$.external_references', 'ARRAY<STRUCT<source_name STRING, external_id STRING, url STRING>>')"
+_CITATIONS = ("try_variant_get(raw, '$.external_references', "
+              "'ARRAY<STRUCT<source_name STRING, external_id STRING, description STRING, url STRING>>')")
+_ANALYTIC_REFS = "COALESCE(try_variant_get(raw, '$.x_mitre_analytic_refs', 'ARRAY<STRING>'), array())"
+_LOG_SOURCES = ("try_variant_get(raw, '$.x_mitre_log_source_references', "
+                "'ARRAY<STRUCT<x_mitre_data_component_ref STRING, name STRING, channel STRING>>')")
 
 
 def transform_objects(df):
@@ -70,12 +77,28 @@ def view_sql(objects: str, relationships: str) -> dict[str, str]:
     """SELECT statements of the per-type views over the (fully qualified) silver tables.
     Rows removed from the source (date_removed set) are left out; revoked and
     deprecated objects are kept with their flags."""
-    common = "domains, url, revoked, deprecated, version, modified, attack_version, stix_id"
+    common = ", ".join(f"o.{c}" for c in
+                       ("domains", "url", "revoked", "deprecated", "version", "modified", "attack_version", "stix_id"))
 
-    def by_type(id_col: str, cols: str, types: str) -> str:
-        return (f"SELECT attack_id AS {id_col}, {cols}, {common} FROM {objects} "
-                f"WHERE type IN ({types}) AND date_removed IS NULL")
+    def by_type(id_col: str, cols: str, types: str, joins: str = "") -> str:
+        return (f"SELECT o.attack_id AS {id_col}, {cols}, {common} FROM {objects} o {joins}"
+                f"WHERE o.type IN ({types}) AND o.date_removed IS NULL")
 
+    # Detection strategy -> analytic: x_mitre_analytic_refs of the strategy, not a relationship.
+    strategy_analytics = (f"SELECT stix_id AS strategy_ref, explode({_ANALYTIC_REFS}) AS analytic_ref FROM {objects} "
+                          f"WHERE type = 'x-mitre-detection-strategy' AND date_removed IS NULL")
+    detects = (f"SELECT source_ref, target_ref FROM {relationships} "
+               f"WHERE relationship_type = 'detects' AND date_removed IS NULL AND NOT revoked AND NOT deprecated")
+
+    def ids_of(key: str, ref: str, pairs: str, agg: str) -> str:
+        """Subquery (ref, value): `agg` (a template) of the ATT&CK ids of the objects `ref` points to, by `key`."""
+        return (f"(SELECT p.{key} AS ref, {agg.format('x.attack_id')} AS value FROM ({pairs}) p "
+                f"JOIN {objects} x ON x.stix_id = p.{ref} AND x.date_removed IS NULL GROUP BY p.{key})")
+
+    id_list = "sort_array(collect_set({}))"
+    no_rel = "CAST(NULL AS STRING)"
+    citation = ("ref.source_name AS citation_name, ref.external_id, ref.description AS citation, ref.url "
+                "AS citation_url")
     return {
         "attack_techniques": by_type(
             "technique_id",
@@ -89,6 +112,57 @@ def view_sql(objects: str, relationships: str) -> dict[str, str]:
         "attack_campaigns": by_type(
             "campaign_id", "name, aliases, try_variant_get(raw, '$.first_seen', 'timestamp') AS first_seen, "
             "try_variant_get(raw, '$.last_seen', 'timestamp') AS last_seen, description", "'campaign'"),
+        "attack_detection_strategies": by_type(
+            "detection_strategy_id",
+            "o.name, COALESCE(t.value, array()) AS technique_ids, COALESCE(a.value, array()) AS analytic_ids",
+            "'x-mitre-detection-strategy'",
+            f"LEFT JOIN {ids_of('source_ref', 'target_ref', detects, id_list)} t ON t.ref = o.stix_id "
+            f"LEFT JOIN {ids_of('strategy_ref', 'analytic_ref', strategy_analytics, id_list)} a "
+            f"ON a.ref = o.stix_id "),
+        "attack_analytics": by_type(
+            "analytic_id",
+            "o.name, s.value AS detection_strategy_id, o.platforms, "
+            "COALESCE(try_variant_get(o.raw, '$.x_mitre_mutable_elements', "
+            "'ARRAY<STRUCT<field STRING, description STRING>>'), array()) AS tunable_parameters, o.description",
+            "'x-mitre-analytic'",
+            # every analytic is in exactly one detection strategy
+            f"LEFT JOIN {ids_of('analytic_ref', 'strategy_ref', strategy_analytics, 'min({})')} s ON s.ref = o.stix_id "),
+        "attack_data_components": by_type(
+            "data_component_id",
+            "name, COALESCE(try_variant_get(raw, '$.x_mitre_log_sources', "
+            "'ARRAY<STRUCT<name STRING, channel STRING>>'), array()) AS log_sources, description",
+            "'x-mitre-data-component'"),
+        # technique <- detects - strategy -> analytics -> log source references -> data components
+        "attack_detections": (
+            f"WITH a AS (SELECT stix_id, attack_id, name, platforms, url, explode_outer({_LOG_SOURCES}) AS ls "
+            f"FROM {objects} WHERE type = 'x-mitre-analytic' AND date_removed IS NULL) "
+            f"SELECT t.attack_id AS technique_id, t.name AS technique_name, "
+            f"s.attack_id AS detection_strategy_id, s.name AS detection_strategy_name, "
+            f"a.attack_id AS analytic_id, a.platforms AS analytic_platforms, "
+            f"c.attack_id AS data_component_id, c.name AS data_component_name, "
+            f"a.ls.name AS log_source_name, a.ls.channel AS log_source_channel, "
+            f"s.url AS detection_strategy_url, a.url AS analytic_url "
+            f"FROM ({detects}) d "
+            f"JOIN {objects} t ON t.stix_id = d.target_ref AND t.date_removed IS NULL "
+            f"JOIN {objects} s ON s.stix_id = d.source_ref AND s.date_removed IS NULL "
+            f"LEFT JOIN ({strategy_analytics}) sa ON sa.strategy_ref = s.stix_id "
+            f"LEFT JOIN a ON a.stix_id = sa.analytic_ref "
+            f"LEFT JOIN {objects} c ON c.stix_id = a.ls.x_mitre_data_component_ref AND c.date_removed IS NULL"),
+        # Citations of objects and of relationships (procedure examples, mitigations); the
+        # mitre-attack reference is the object's own id and url.
+        "attack_references": (
+            f"SELECT stix_id, object_type, attack_id, name, relationship_type, source_id, target_id, {citation} "
+            f"FROM (SELECT stix_id, type AS object_type, attack_id, name, {no_rel} AS relationship_type, "
+            f"{no_rel} AS source_id, {no_rel} AS target_id, explode({_CITATIONS}) AS ref "
+            f"FROM {objects} WHERE date_removed IS NULL "
+            f"UNION ALL "
+            f"SELECT r.stix_id, 'relationship', {no_rel}, {no_rel}, r.relationship_type, s.attack_id, t.attack_id, "
+            f"explode({_CITATIONS.replace('(raw', '(r.raw')}) "
+            f"FROM {relationships} r "
+            f"LEFT JOIN {objects} s ON s.stix_id = r.source_ref "
+            f"LEFT JOIN {objects} t ON t.stix_id = r.target_ref "
+            f"WHERE r.date_removed IS NULL) "
+            f"WHERE ref.source_name <> 'mitre-attack'"),
         "attack_relationships_resolved": (
             f"SELECT s.attack_id AS source_id, s.name AS source_name, r.source_type, r.relationship_type, "
             f"t.attack_id AS target_id, t.name AS target_name, r.target_type, r.description, "

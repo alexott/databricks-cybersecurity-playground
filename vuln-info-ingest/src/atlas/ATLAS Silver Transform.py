@@ -54,7 +54,7 @@ spark.sql(f"""
   )
   USING DELTA
   TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true')
-  COMMENT 'Silver-layer Delta table of MITRE ATLAS (Adversarial Threat Landscape for AI Systems, https://atlas.mitre.org/) objects from atlas-data releases: tactics, techniques and sub-techniques against AI systems, mitigations, case studies of real attacks and exercises, entities (actors, reporters) and software. attack_id links to the corresponding ATT&CK object. The views atlas_techniques, atlas_tactics, atlas_mitigations, atlas_case_studies, atlas_software and atlas_entities give per-type columns; links are in atlas_relationships.'
+  COMMENT 'Silver-layer Delta table of MITRE ATLAS (Adversarial Threat Landscape for AI Systems, https://atlas.mitre.org/) objects from atlas-data releases: tactics, techniques and sub-techniques against AI systems, mitigations, case studies of real attacks and exercises, entities (actors, reporters) and software. attack_id links to the corresponding ATT&CK object. The views atlas_techniques, atlas_tactics, atlas_mitigations, atlas_case_studies, atlas_software and atlas_entities give per-type columns; links are in atlas_relationships, references in atlas_references.'
 """)
 spark.sql(f"""
   CREATE TABLE IF NOT EXISTS {RELATIONSHIPS_TABLE} (
@@ -105,6 +105,7 @@ VIEW_COMMENTS = {
     "atlas_case_studies": "ATLAS case studies (incidents and exercises) with type, actor, target, reporter and dates; their procedure steps are employs rows in atlas_relationships.",
     "atlas_software": "ATLAS software with type, categories and aliases.",
     "atlas_entities": "ATLAS entities (actors, teams, organizations) with their type.",
+    "atlas_references": "References (id, title, url) of ATLAS objects: techniques, mitigations, case studies, software, ...; one row per reference.",
     "atlas_relationships_resolved": "ATLAS relationships with names and types of source and target.",
 }
 for name, sql in view_sql(OBJECTS_TABLE, RELATIONSHIPS_TABLE).items():

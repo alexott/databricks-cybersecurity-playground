@@ -66,7 +66,7 @@ spark.sql(f"""
   )
   USING DELTA
   TBLPROPERTIES ('delta.enableChangeDataFeed' = 'true')
-  COMMENT 'Silver-layer Delta table of MITRE ATT&CK (https://attack.mitre.org/) STIX 2.1 objects from attack-stix-data (Enterprise, Mobile and ICS domains), one row per object except relationships: techniques and sub-techniques, tactics, groups, software, campaigns, mitigations, data sources and components, detection strategies and analytics. Revoked and deprecated objects are kept with flags. The views attack_techniques, attack_tactics, attack_groups, attack_software, attack_mitigations and attack_campaigns give per-type columns; links between objects are in attack_relationships.'
+  COMMENT 'Silver-layer Delta table of MITRE ATT&CK (https://attack.mitre.org/) STIX 2.1 objects from attack-stix-data (Enterprise, Mobile and ICS domains), one row per object except relationships: techniques and sub-techniques, tactics, groups, software, campaigns, mitigations, data sources and components, detection strategies and analytics. Revoked and deprecated objects are kept with flags. The views attack_techniques, attack_tactics, attack_groups, attack_software, attack_mitigations, attack_campaigns, attack_detection_strategies, attack_analytics and attack_data_components give per-type columns; links between objects are in attack_relationships, the detection chain technique -> detection strategy -> analytic -> log source in attack_detections, citations in attack_references.'
 """)
 spark.sql(f"""
   CREATE TABLE IF NOT EXISTS {RELATIONSHIPS_TABLE} (
@@ -123,6 +123,11 @@ VIEW_COMMENTS = {
     "attack_software": "ATT&CK software: malware and tools, with aliases and platforms.",
     "attack_mitigations": "ATT&CK mitigations (course-of-action objects).",
     "attack_campaigns": "ATT&CK campaigns with aliases and first / last seen times.",
+    "attack_detection_strategies": "ATT&CK detection strategies (x-mitre-detection-strategy, DET ids) with the techniques they detect (technique_ids) and their analytics (analytic_ids).",
+    "attack_analytics": "ATT&CK analytics (x-mitre-analytic, AN ids): platform-specific detection logic of a detection strategy, with tunable_parameters (x_mitre_mutable_elements: field and description). Log sources are in attack_detections.",
+    "attack_data_components": "ATT&CK data components (DC ids, e.g. Process Creation) with their log_sources (name, e.g. WinEventLog:Sysmon, and channel, e.g. EventCode=1).",
+    "attack_detections": "How ATT&CK techniques are detected: one row per technique, detection strategy, analytic and log source (data component, log source name and channel, e.g. AWS:CloudTrail / AssumeRole). Analytics and log sources are object properties in raw, unnested here; revoked or deprecated detects relationships are left out.",
+    "attack_references": "Citations (external references other than the mitre-attack id) of ATT&CK objects and of relationships, e.g. the sources of a procedure example (uses) or mitigation (mitigates). citation_name is the key used in description texts as (Citation: <citation_name>); for relationships source_id / target_id are the ATT&CK ids of both ends.",
     "attack_relationships_resolved": "ATT&CK relationships with source and target as ATT&CK ids and names, e.g. G0016 uses T1059.",
 }
 for name, sql in view_sql(OBJECTS_TABLE, RELATIONSHIPS_TABLE).items():

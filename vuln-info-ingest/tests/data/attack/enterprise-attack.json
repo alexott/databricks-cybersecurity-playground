@@ -555,6 +555,185 @@
     "Taewoo Lee, KISA",
     "Wai Linn Oo, Kernellix Co.,Ltd."
    ]
+  },
+  {
+   "type": "relationship",
+   "spec_version": "2.1",
+   "id": "relationship--029c6872-0b48-4838-ab3b-3a7c0e637be9",
+   "created": "2025-10-21T15:10:28.402Z",
+   "created_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "object_marking_refs": [
+    "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
+   ],
+   "modified": "2025-10-21T15:10:28.402Z",
+   "relationship_type": "detects",
+   "source_ref": "x-mitre-detection-strategy--72b209e2-8c65-4217-8532-fabd0cb54ae5",
+   "target_ref": "attack-pattern--970a3432-3237-47ad-bcca-7d8cbb217736",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_attack_spec_version": "3.3.0"
+  },
+  {
+   "type": "x-mitre-detection-strategy",
+   "spec_version": "2.1",
+   "id": "x-mitre-detection-strategy--72b209e2-8c65-4217-8532-fabd0cb54ae5",
+   "created": "2025-10-21T15:10:28.402Z",
+   "created_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0455",
+     "external_id": "DET0455"
+    }
+   ],
+   "object_marking_refs": [
+    "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
+   ],
+   "modified": "2026-05-12T16:34:50.681Z",
+   "name": "Abuse of PowerShell for Arbitrary Execution",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_analytic_refs": [
+    "x-mitre-analytic--78864416-9ea3-4285-aab4-ecf31c935253"
+   ]
+  },
+  {
+   "type": "x-mitre-analytic",
+   "spec_version": "2.1",
+   "id": "x-mitre-analytic--78864416-9ea3-4285-aab4-ecf31c935253",
+   "created": "2025-10-21T15:10:28.402Z",
+   "created_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/detectionstrategies/DET0455#AN1252",
+     "external_id": "AN1252"
+    }
+   ],
+   "object_marking_refs": [
+    "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
+   ],
+   "modified": "2025-11-12T22:03:39.105Z",
+   "name": "Analytic 1252",
+   "description": "Detects behavioral chains where PowerShell is launched with encoded commands, unusual parent processes, or suspicious modules loaded, potentially followed by ne",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_version": "1.0",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_domains": [
+    "enterprise-attack"
+   ],
+   "x_mitre_platforms": [
+    "Windows"
+   ],
+   "x_mitre_log_source_references": [
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+     "name": "WinEventLog:Sysmon",
+     "channel": "EventCode=1"
+    },
+    {
+     "x_mitre_data_component_ref": "x-mitre-data-component--685f917a-e95e-4ba0-ade1-c7d354dae6e0",
+     "name": "WinEventLog:PowerShell",
+     "channel": "EventCode=4103, 4104, 4105, 4106"
+    }
+   ],
+   "x_mitre_mutable_elements": [
+    {
+     "field": "CommandLinePattern",
+     "description": "Regex pattern for encoded, obfuscated, or hidden PowerShell arguments (e.g., '-enc', '-nop')."
+    },
+    {
+     "field": "ParentProcessName",
+     "description": "Filter based on abnormal parents like Excel, WinWord, or mshta spawning PowerShell."
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-data-component",
+   "spec_version": "2.1",
+   "id": "x-mitre-data-component--3d20385b-24ef-40e1-9f56-f39750379077",
+   "created": "2021-10-20T15:05:19.272Z",
+   "created_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/datacomponents/DC0032",
+     "external_id": "DC0032"
+    }
+   ],
+   "object_marking_refs": [
+    "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
+   ],
+   "modified": "2026-10-13T17:43:45.184Z",
+   "name": "Process Creation",
+   "description": "Refers to the event in which a new process (executable) is initialized by an operating system. This can involve parent-child process relationships, process argu",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "ics-attack",
+    "mobile-attack",
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "2.2",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_log_sources": [
+    {
+     "name": "android:logcat",
+     "channel": "dlopen of a recently created .so OR short-lived child (/system/bin/sh,toybox,linker) spawned by app_process"
+    },
+    {
+     "name": "android:logcat",
+     "channel": "startActivity on top of <target_pkg> (launchMode/singleTop), task switch immediately after focus"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-data-component",
+   "spec_version": "2.1",
+   "id": "x-mitre-data-component--685f917a-e95e-4ba0-ade1-c7d354dae6e0",
+   "created": "2021-10-20T15:05:19.273Z",
+   "created_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "revoked": false,
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/datacomponents/DC0064",
+     "external_id": "DC0064"
+    }
+   ],
+   "object_marking_refs": [
+    "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
+   ],
+   "modified": "2026-10-13T17:43:48.219Z",
+   "name": "Command Execution",
+   "description": "Command Execution involves monitoring and capturing the execution of textual commands (including shell commands, cmdlets, and scripts) within an operating syste",
+   "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
+   "x_mitre_deprecated": false,
+   "x_mitre_domains": [
+    "ics-attack",
+    "mobile-attack",
+    "enterprise-attack"
+   ],
+   "x_mitre_version": "2.2",
+   "x_mitre_attack_spec_version": "3.3.0",
+   "x_mitre_log_sources": [
+    {
+     "name": "android:logcat",
+     "channel": "Command 'pm list packages' executed by app sandbox or child proc"
+    },
+    {
+     "name": "auditd:CONFIG_CHANGE",
+     "channel": "udev rule reload or trigger command executed"
+    }
+   ]
   }
  ]
 }

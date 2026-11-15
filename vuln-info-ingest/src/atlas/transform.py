@@ -6,7 +6,8 @@ tables are synced from the one raw change feed. The release and the soft-delete
 marker (date_removed) are carried through from the raw table.
 
 `view_sql` defines the per-type views; technique tactics and parents come from the
-achieves / specializes relationships, tactic order from the matrix's sequences.
+achieves / specializes relationships, tactic order from the matrix's sequences,
+the references of every object from its `references` list.
 
 No module-level pyspark import — the transforms take a pyspark DataFrame at call
 time, so the module imports fine without a local Spark install."""
@@ -102,6 +103,11 @@ def view_sql(objects: str, relationships: str) -> dict[str, str]:
             f"{raw.format('software-categories', 'ARRAY<STRING>')} AS categories, o.aliases", "software"),
         "atlas_entities": by_type(
             "entity_id", f"o.name, {raw.format('entity-type', 'string')} AS entity_type", "entity"),
+        "atlas_references": (
+            f"SELECT atlas_id, object_type, name, ref.id AS reference_id, ref.title, ref.url "
+            f"FROM (SELECT atlas_id, object_type, name, explode(try_variant_get(raw, '$.references', "
+            f"'ARRAY<STRUCT<id STRING, title STRING, url STRING>>')) AS ref "
+            f"FROM {objects} WHERE date_removed IS NULL)"),
         "atlas_relationships_resolved": (
             f"SELECT r.source_id, s.name AS source_name, s.object_type AS source_type, r.relationship_type, "
             f"r.target_id, t.name AS target_name, t.object_type AS target_type, r.description, "

@@ -117,7 +117,8 @@ def test_views(spark_session: SparkSession):
     rels.createOrReplaceTempView("atlas_relationships_t")
     views = transform.view_sql("atlas_objects_t", "atlas_relationships_t")
     assert set(views) == {"atlas_techniques", "atlas_tactics", "atlas_mitigations", "atlas_case_studies",
-                          "atlas_software", "atlas_entities", "atlas_relationships_resolved"}
+                          "atlas_software", "atlas_entities", "atlas_references",
+                          "atlas_relationships_resolved"}
     t = {r.technique_id: r for r in spark_session.sql(views["atlas_techniques"]).collect()}
     assert (t["AML.T0000.003"].is_subtechnique, t["AML.T0000.003"].parent_technique_id) == (True, "AML.T0000")
     assert (t["AML.T0000"].is_subtechnique, t["AML.T0000"].parent_technique_id) == (False, None)
@@ -133,6 +134,9 @@ def test_views(spark_session: SparkSession):
     sw = spark_session.sql(views["atlas_software"]).first()
     assert sw.software_type is not None
     assert spark_session.sql(views["atlas_entities"]).first().entity_type is not None
+    refs = spark_session.sql(views["atlas_references"]).collect()
+    assert [(r.atlas_id, r.object_type, r.reference_id, r.url) for r in refs if r.atlas_id == "AML.CS0003"] == \
+        [("AML.CS0003", "case-study", "ref-1", "https://skylightcyber.com/2019/07/18/cylance-i-kill-you/")]
     resolved = {(r.source_id, r.relationship_type, r.target_id): r
                 for r in spark_session.sql(views["atlas_relationships_resolved"]).collect()}
     r = resolved[("AML.CS0003", "employs", "AML.T0000")]

@@ -501,8 +501,15 @@ the groups and software that use them, and mitigations. It is loaded from MITRE'
 - `attack_relationships` — typed silver for the relationship objects, from the same
   change feed.
 - Views over the silver tables: `attack_techniques`, `attack_tactics`, `attack_groups`,
-  `attack_software`, `attack_mitigations`, `attack_campaigns`, and
+  `attack_software`, `attack_mitigations`, `attack_campaigns`,
+  `attack_detection_strategies`, `attack_analytics`, `attack_data_components`, and
   `attack_relationships_resolved` (source and target as ATT&CK ids and names).
+- `attack_detections` — the Detection Strategy section of a technique page: one row
+  per technique, detection strategy (DET), analytic (AN) and log source (data
+  component, log source name and channel, e.g. `AWS:CloudTrail` / `AssumeRole`).
+- `attack_references` — the References section: citations of objects and of
+  relationships (the sources of each procedure example and mitigation). `citation_name`
+  is the key in `(Citation: ...)` of the description texts.
 - `attack_fetch_log` — one row per load run (domains, versions, counts).
 
 Data facts (checked 2026-11-05, ATT&CK 20.0, released 2026-10-13):
@@ -517,6 +524,17 @@ Data facts (checked 2026-11-05, ATT&CK 20.0, released 2026-10-13):
   `attributed-to`.
 - Revoked and deprecated objects stay in the bundles with `revoked` /
   `x_mitre_deprecated` set (149 revoked Enterprise techniques).
+- Detection (ATT&CK 18+, checked on 20.1): `detects` relationships go from detection
+  strategies to techniques. Below that the links are object properties, not
+  relationships: a strategy lists its analytics in `x_mitre_analytic_refs` (each
+  analytic is in one strategy), an analytic its log sources in
+  `x_mitre_log_source_references` (data component, name, channel) and tunable
+  parameters in `x_mitre_mutable_elements`. The views unnest them from `raw`. Data
+  sources are all deprecated and have no view.
+- The page sections of a technique: Procedure Examples are `uses` relationships,
+  Mitigations `mitigates` relationships (both with their own description and
+  citations), Detection Strategy is `attack_detections`, References are
+  `attack_references`.
 
 The loader resolves the versions in `index.json` (`attack_version=latest` or a pinned
 version) and stops if the fetch log already has them. Otherwise it downloads the
@@ -552,7 +570,8 @@ real incidents and exercises. It is loaded from MITRE's
 - `atlas_relationships` — typed silver for the relationships, from the same change feed.
 - Views: `atlas_techniques` (with parent and tactics), `atlas_tactics` (in matrix
   order), `atlas_mitigations`, `atlas_case_studies`, `atlas_software`,
-  `atlas_entities`, `atlas_relationships_resolved`.
+  `atlas_entities`, `atlas_relationships_resolved`, and `atlas_references` (the
+  `references` list of every object: id, title, url).
 - `atlas_fetch_log` — one row per load run (release, release date, counts).
 
 Data facts (checked 2026-11-05, release 2026.10 of 2026-10-28):
