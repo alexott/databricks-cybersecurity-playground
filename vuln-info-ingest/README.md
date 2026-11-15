@@ -33,7 +33,8 @@ with `databricks bundle deployment bind reference <catalog>.<schema>.<volume> -t
 Note that `bundle destroy` deletes the Volume, including the silver streaming
 checkpoints in it.
 
-The bundle has Python code (the Genie space, see [Genie space](#genie-space)), so install the
+The bundle has Python code (the Genie space and the dashboard, see [Genie space](#genie-space)
+and [Dashboard](#dashboard)), so install the
 `bundle` dependency group into the project's `.venv` first:
 
 ```sh
@@ -65,7 +66,8 @@ Bundle variables (`resources/variables.yml`):
 | `timezone` | `UTC` | Time zone of the schedules |
 | `pause_status` | `UNPAUSED` | `PAUSED` or `UNPAUSED`; the `dev` target sets `PAUSED` |
 | `genie` | `false` | `true` adds the Genie space (after the jobs loaded the tables) |
-| `warehouse_id` | `""` | SQL warehouse of the Genie space (needed when `genie` is `true`) |
+| `dashboard` | `false` | `true` adds the AI/BI dashboard |
+| `warehouse_id` | `""` | SQL warehouse of the Genie space and the dashboard (needed when `genie` or `dashboard` is `true`) |
 | `genie_parent_path` | `/Workspace/Users/<current user>` | Workspace folder of the Genie space |
 | `genie_table_mapping` | `fe_lakewatch_catalog.lakewatch_field: ${var.catalog}.${var.schema}` | Table name rewrite rules for the Genie space |
 
@@ -73,6 +75,14 @@ Override them in `targets.<target>.variables` of `databricks.yml`, or on the com
 line, e.g. `--var schedule="0 0 */3 * * ?"` for all sources or
 `--var osv_schedule="0 30 2 * * ?"` for one. The `dev` target uses development mode
 (job names prefixed with `[dev <user>]`) and pauses the schedules; `prod` runs them.
+
+`prod-az` and `prod-lw` are `prod` pinned to one workspace each (`workspace.profile`
+`az-alexott` / `lw-field`), with their catalog, schema, warehouse, Genie space and dashboard
+set, so `databricks bundle deploy -t prod-lw` needs no `--profile` or `--var`. They keep the
+`prod` deployment folder (`root_path` ends in `/prod`). Deploying one bundle target to
+several workspaces mixes up their state: the local state cache
+(`.databricks/bundle/<target>`) is per target, not per workspace, so use one target per
+workspace.
 
 ## First run
 
@@ -133,6 +143,39 @@ names of the file (`fe_lakewatch_catalog.lakewatch_field`), then write it back:
 ```sh
 databricks genie get-space <space-id> --include-serialized-space -o json --profile <profile> \
   | jq -r .serialized_space | jq . > genie/analysis_of_vulnerabilities.geniespace.json
+```
+
+## Dashboard
+
+The AI/BI dashboard "Vulnerability Intelligence" has five pages:
+
+| Page | Content |
+|---|---|
+| Landscape | Published CVEs since 2021: counts, CVEs per month by CVSS severity, top CWEs and CNAs, CVSS severity × EPSS band, CISA SSVC exploitation; filters on publication date, severity and CNA |
+| Exploited in the wild | CISA KEV: additions per month by ransomware use, top vendors, zero-days (listed on or before CVE publication), newest entries with CVSS and EPSS |
+| Patch priority | Daily counts of CVEs with EPSS ≥ 10% / ≥ 50%, the watchlist (EPSS ≥ 50% but not in KEV) and the CVEs whose EPSS rose by 10 points or more in 30 days |
+| Open source | GitHub-reviewed advisories per month, ecosystem and severity; malicious packages reported to OSV (`MAL-*`) per month |
+| Data freshness | Last run, row count and source version of every source, from the `<source>_fetch_log` tables |
+
+| Part | Where |
+|---|---|
+| Resource | `resources_py/dashboard.py`, added by `resources_py:load_resources` only with `--var dashboard=true` |
+| Definition | `dashboards/vulnerability_intelligence.lvdash.json`; queries use bare table names, `dataset_catalog` / `dataset_schema` point them to `${var.catalog}.${var.schema}` |
+| Genie link | with `--var genie=true` as well, the dashboard gets an "Ask Genie" button for the Genie space |
+
+```sh
+databricks bundle deploy -t <target> --profile <profile> --var dashboard=true --var genie=true --var warehouse_id=<warehouse-id>
+databricks bundle open vulnerability_intelligence -t <target> --profile <profile>
+```
+
+As with the Genie space, keep passing `--var dashboard=true`: a deploy without it deletes the
+dashboard. Viewers need `CAN_USE` on the warehouse and `SELECT` on the tables (or publish the
+dashboard with embedded credentials). To keep Git in sync after editing in the UI, write the
+draft back (drop the `genieSpace` setting, the bundle adds it):
+
+```sh
+databricks lakeview get <dashboard-id> -o json --profile <profile> \
+  | jq -r .serialized_dashboard | jq 'del(.uiSettings.genieSpace)' > dashboards/vulnerability_intelligence.lvdash.json
 ```
 
 ## Jobs
@@ -548,8 +591,10 @@ databricks.yml                  bundle definition and targets
 resources/variables.yml         bundle variables
 resources/vuln_*.job.yml        one file per job
 resources/reference.volume.yml  the scratch Volume
-resources_py/                   the Genie space (Python resource, with --var genie=true)
+resources_py/                   the Genie space and the dashboard (Python resources, with
+                                --var genie=true / --var dashboard=true)
 genie/                          serialized Genie space definitions
+dashboards/                     serialized AI/BI dashboard definitions
 src/common/
   params.py                     job parameters (widgets), table/Volume names
   staging.py                    gzip JSON-line staging parts on the Volume

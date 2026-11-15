@@ -21,6 +21,7 @@ sync:
     - tests/**
     - .venv/**
     - genie/**
+    - dashboards/**
     - resources_py/**
     - "**/__pycache__/**"
 
@@ -42,3 +43,29 @@ targets:
     variables:
       catalog: cybersecurity
       schema: datasets
+
+  # Per-workspace production targets: each has its own local state cache (.databricks/bundle/<target>).
+  # root_path stays .../prod, the folder of the deployments made with the prod target.
+  prod-az:
+    mode: production
+    workspace:
+      profile: az-alexott
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod
+    variables:
+      catalog: cybersecurity
+      schema: datasets
+      genie: true
+      dashboard: true
+      warehouse_id: 36b8c996a42c066d # Lakewatch Warehouse
+
+  prod-lw:
+    mode: production
+    workspace:
+      profile: lw-field
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod
+    variables:
+      catalog: fe_lakewatch_catalog
+      schema: lakewatch_field
+      genie: true
+      dashboard: true
+      warehouse_id: 50868588ed2af545 # Lakewatch Warehouse

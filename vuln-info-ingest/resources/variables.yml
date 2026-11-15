@@ -50,8 +50,11 @@ variables:
       Create the Genie space. Use true only after the jobs loaded the tables (Genie checks
       them); also set warehouse_id.
     default: false
+  dashboard:
+    description: Create the AI/BI dashboard; also set warehouse_id.
+    default: false
   warehouse_id:
-    description: SQL warehouse of the Genie space (needed when genie is true)
+    description: SQL warehouse of the Genie space and the dashboard (needed when genie or dashboard is true)
     default: ""
   genie_parent_path:
     description: Workspace folder of the Genie space
