@@ -50,7 +50,7 @@ def test_bundle_objects_dedupes_shared_and_skips_collections():
     assert len(kimsuky) == 1 and kimsuky[0][1]["x_mitre_domains"] == ["enterprise-attack", "mobile-attack"]
     assert kimsuky[0][0] == "20.0"   # taken from the first bundle it is in
     assert [v for v, o in pairs if o.get("name") == "Scheduled Task/Job"] == ["19.2"]
-    assert len(objs) == 19 + 1   # enterprise sample (without the collection) + Mobile-only technique
+    assert len(objs) == 24 + 1   # enterprise sample (without the collection) + Mobile-only technique
 
 
 def test_bundle_objects_keeps_newest_modified():
@@ -119,7 +119,8 @@ def test_views(spark_session: SparkSession):
     assert set(views) == {"attack_techniques", "attack_tactics", "attack_groups", "attack_software",
                           "attack_mitigations", "attack_campaigns", "attack_detection_strategies",
                           "attack_analytics", "attack_data_components", "attack_detections",
-                          "attack_references", "attack_relationships_resolved"}
+                          "attack_references", "attack_relationships_resolved",
+                          "attack_technique_prevalence"}
     techniques = {r.technique_id: r for r in spark_session.sql(views["attack_techniques"]).collect()}
     assert techniques["T1059.001"].parent_technique_id == "T1059"
     assert techniques["T1059"].parent_technique_id is None
@@ -132,6 +133,19 @@ def test_views(spark_session: SparkSession):
     assert resolved[("T1562.002", "revoked-by", "T1685.001")].target_name == "Disable or Modify Windows Event Log"
     for name in ("attack_tactics", "attack_groups", "attack_mitigations", "attack_campaigns"):
         assert spark_session.sql(views[name]).count() >= 1
+
+
+def test_technique_prevalence_view(spark_session: SparkSession):
+    objects, rels = _silver(spark_session)
+    objects.createOrReplaceTempView("attack_objects_t")
+    rels.createOrReplaceTempView("attack_relationships_t")
+    view = transform.view_sql("attack_objects_t", "attack_relationships_t")["attack_technique_prevalence"]
+    rows = {r.technique_id: r for r in spark_session.sql(view).collect()}
+    # revoked technique (T1562.002) and deprecated relationship (T1685.001) are left out
+    assert set(rows) == {"T1059", "T1059.001"}
+    t = rows["T1059.001"]
+    assert (t.name, t.group_count, t.group_ids, t.prevalence) == ("PowerShell", 2, ["G0016", "G0094"], 1.0)
+    assert (rows["T1059"].group_count, rows["T1059"].prevalence) == (1, 0.5)
 
 
 def test_detection_views(spark_session: SparkSession):

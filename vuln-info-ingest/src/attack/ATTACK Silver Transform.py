@@ -128,6 +128,7 @@ VIEW_COMMENTS = {
     "attack_data_components": "ATT&CK data components (DC ids, e.g. Process Creation) with their log_sources (name, e.g. WinEventLog:Sysmon, and channel, e.g. EventCode=1).",
     "attack_detections": "How ATT&CK techniques are detected: one row per technique, detection strategy, analytic and log source (data component, log source name and channel, e.g. AWS:CloudTrail / AssumeRole). Analytics and log sources are object properties in raw, unnested here; revoked or deprecated detects relationships are left out.",
     "attack_references": "Citations (external references other than the mitre-attack id) of ATT&CK objects and of relationships, e.g. the sources of a procedure example (uses) or mitigation (mitigates). citation_name is the key used in description texts as (Citation: <citation_name>); for relationships source_id / target_id are the ATT&CK ids of both ends.",
+    "attack_technique_prevalence": "How many ATT&CK groups use each technique (uses relationships from intrusion-set to attack-pattern; revoked and deprecated objects and relationships left out): group_count, group_ids, and prevalence = group_count / the largest group_count (0 to 1), a threat-informed weight of a technique.",
     "attack_relationships_resolved": "ATT&CK relationships with source and target as ATT&CK ids and names, e.g. G0016 uses T1059.",
 }
 for name, sql in view_sql(OBJECTS_TABLE, RELATIONSHIPS_TABLE).items():
