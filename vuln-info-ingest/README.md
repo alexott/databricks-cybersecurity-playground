@@ -502,8 +502,9 @@ the groups and software that use them, and mitigations. It is loaded from MITRE'
   change feed.
 - Views over the silver tables: `attack_techniques`, `attack_tactics`, `attack_groups`,
   `attack_software`, `attack_mitigations`, `attack_campaigns`,
-  `attack_detection_strategies`, `attack_analytics`, `attack_data_components`, and
-  `attack_relationships_resolved` (source and target as ATT&CK ids and names).
+  `attack_detection_strategies`, `attack_analytics`, `attack_data_components`,
+  `attack_relationships_resolved` (source and target as ATT&CK ids and names), and
+  `attack_technique_prevalence` (how many groups use each technique, as a 0–1 weight).
 - `attack_detections` — the Detection Strategy section of a technique page: one row
   per technique, detection strategy (DET), analytic (AN) and log source (data
   component, log source name and channel, e.g. `AWS:CloudTrail` / `AssumeRole`).
@@ -552,6 +553,11 @@ Notes:
 - `attack_techniques.technique_id` joins to `cwe_capec_attack.dst_id`. That job
   downloads the Enterprise bundle itself (the same `attack_version`) and does not need
   these tables.
+- `attack_technique_prevalence.prevalence` is `group_count` divided by the largest
+  `group_count`: 1.0 for the technique used by the most groups. Use it as a
+  threat-informed weight, e.g. to break ties between CVEs that map to the same number of
+  techniques through `cwe_capec_attack`. Revoked and deprecated groups, techniques and
+  relationships are left out.
 - The `attack_version` bundle variable sets the version of both jobs, e.g.
   `--var attack_version=19.1` to pin.
 

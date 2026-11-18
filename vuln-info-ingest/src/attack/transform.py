@@ -163,6 +163,21 @@ def view_sql(objects: str, relationships: str) -> dict[str, str]:
             f"LEFT JOIN {objects} t ON t.stix_id = r.target_ref "
             f"WHERE r.date_removed IS NULL) "
             f"WHERE ref.source_name <> 'mitre-attack'"),
+        # How many groups use a technique, as a threat-informed weight; prevalence is
+        # group_count / the largest group_count.
+        "attack_technique_prevalence": (
+            f"WITH u AS (SELECT t.attack_id AS technique_id, t.name, g.attack_id AS group_id, t.attack_version "
+            f"FROM {relationships} r "
+            f"JOIN {objects} g ON g.stix_id = r.source_ref AND g.type = 'intrusion-set' "
+            f"AND g.date_removed IS NULL AND NOT g.revoked AND NOT g.deprecated "
+            f"JOIN {objects} t ON t.stix_id = r.target_ref AND t.type = 'attack-pattern' "
+            f"AND t.date_removed IS NULL AND NOT t.revoked AND NOT t.deprecated "
+            f"WHERE r.relationship_type = 'uses' AND r.date_removed IS NULL AND NOT r.revoked AND NOT r.deprecated), "
+            f"c AS (SELECT technique_id, name, count(DISTINCT group_id) AS group_count, "
+            f"sort_array(collect_set(group_id)) AS group_ids, max(attack_version) AS attack_version "
+            f"FROM u GROUP BY technique_id, name) "
+            f"SELECT technique_id, name, group_count, group_ids, "
+            f"group_count / max(group_count) OVER () AS prevalence, attack_version FROM c"),
         "attack_relationships_resolved": (
             f"SELECT s.attack_id AS source_id, s.name AS source_name, r.source_type, r.relationship_type, "
             f"t.attack_id AS target_id, t.name AS target_name, r.target_type, r.description, "
