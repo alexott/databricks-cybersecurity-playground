@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (git-ignored) and fill in the IDs
+subscription_id              = "00000000-0000-0000-0000-000000000000"
+rg_name                      = "alexott-fe-rg"
+location                     = "westeurope"
+log_analytics_workspace_name = "sentinel-poc"
+base_name                    = "lakewatch-signals-sync"
+sp_client_id                 = "00000000-0000-0000-0000-000000000000"
+grant_dce_role               = false
+tags = {
+  "Description" = "Lakewatch to Sentinel signals sync demo"
+}
