@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "lakewatch-sentinel-alerts-sync"
+version = "0.1.0"
+description = "Synchronization of Lakewatch signals to Microsoft Sentinel with a Lakeflow Declarative Pipeline."
+authors = ["Alex Ott <alexott@gmail.com>"]
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.14"
+
+[tool.poetry.group.test.dependencies]
+pytest = "^9.0.3"
+pytest-spark = "^0.8.0"
+pyspark = ">=4.0.1"
+cyber-spark-data-connectors = "0.0.10"
