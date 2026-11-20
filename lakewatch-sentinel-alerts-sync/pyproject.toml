@@ -13,3 +13,6 @@ pytest = "^9.0.3"
 pytest-spark = "^0.8.0"
 pyspark = ">=4.0.1"
 cyber-spark-data-connectors = "0.0.10"
+# scripts/send_test_signals.py
+azure-monitor-ingestion = "^1.1.0"
+azure-identity = "^1.25.1"
