@@ -51,3 +51,39 @@ variable "tags" {
   default     = {}
   description = "Tags of the new resources"
 }
+
+variable "enable_analytics_rules" {
+  type        = bool
+  default     = false
+  description = "Create the parser function and the Sentinel analytics and automation rules (needs Sentinel on the workspace)"
+}
+
+variable "user_context_keys" {
+  type        = list(string)
+  default     = ["user", "user_name", "actor", "requester"]
+  description = "Context keys with the user of a signal, the first non-empty one wins"
+}
+
+variable "ip_context_keys" {
+  type        = list(string)
+  default     = ["src_ip", "source_ip"]
+  description = "Context keys with the source IP of a signal, the first non-empty one wins"
+}
+
+variable "risk_threshold" {
+  type        = number
+  default     = 15
+  description = "Risk score (Critical 10, High 5, Medium 3, Low 1) of an entity in 24 hours that raises a risk alert"
+}
+
+variable "distinct_rules_threshold" {
+  type        = number
+  default     = 3
+  description = "Number of distinct Lakewatch rules for an entity in 24 hours that raises a risk alert"
+}
+
+variable "critical_playbook_id" {
+  type        = string
+  default     = ""
+  description = "Resource ID of a Logic App playbook to run for Critical incidents (none when empty)"
+}
