@@ -4,6 +4,8 @@ resources:
       name: lakewatch_sentinel_sync
       description: Push new Lakewatch signals to Microsoft Sentinel
       max_concurrent_runs: 1
+      email_notifications:
+        on_failure: ${var.notification_emails}
       schedule:
         quartz_cron_expression: ${var.schedule}
         timezone_id: ${var.timezone}

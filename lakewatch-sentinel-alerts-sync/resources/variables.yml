@@ -41,3 +41,7 @@ variables:
   pause_status:
     description: PAUSED or UNPAUSED (the dev target sets PAUSED)
     default: UNPAUSED
+  notification_emails:
+    description: Email addresses notified when the sync job fails
+    type: complex
+    default: []
