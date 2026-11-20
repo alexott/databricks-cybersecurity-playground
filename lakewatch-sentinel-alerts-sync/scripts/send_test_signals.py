@@ -47,11 +47,11 @@ def build_test_signals(now: datetime, alert_id: str | None = None) -> list[dict]
         _signal(now, "High", "synthetic.test.high_rule",
                 {"user": "high-user@synthetic.test", "src_ip": "198.51.100.10"}, str(uuid.uuid4())),
     ]
+    # Like Lakewatch, the Low signals don't raise an alert: alert_id is "suppressed"
     for i in range(1, 4):
         rule_name = f"synthetic.test.risk_rule_{i}"
-        rule_alert_id = str(uuid.uuid4())
         rows += [
-            _signal(now, "Low", rule_name, {"user": RISK_USER, "source_ip": RISK_IP}, rule_alert_id)
+            _signal(now, "Low", rule_name, {"user": RISK_USER, "source_ip": RISK_IP}, "suppressed")
             for _ in range(5)
         ]
     return rows

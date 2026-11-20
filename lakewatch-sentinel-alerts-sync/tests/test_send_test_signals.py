@@ -50,3 +50,10 @@ def test_build_test_signals_reuses_alert_id():
     assert critical["AlertId"] == "a-1"
     (critical,) = by_severity(build_test_signals(NOW), "Critical")
     uuid.UUID(critical["AlertId"])
+
+
+def test_build_test_signals_low_are_suppressed():
+    # Lakewatch sets alert_id = "suppressed" on signals that don't raise an alert (all Low ones on lwv2_aottdb)
+    rows = build_test_signals(NOW)
+    assert all(r["AlertId"] == "suppressed" for r in by_severity(rows, "Low"))
+    assert all(r["AlertId"] != "suppressed" for r in rows if r["Severity"] != "Low")
