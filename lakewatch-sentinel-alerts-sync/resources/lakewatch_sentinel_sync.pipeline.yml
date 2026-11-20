@@ -1,0 +1,28 @@
+resources:
+  pipelines:
+    lakewatch_sentinel_sync_pipeline:
+      name: lakewatch_sentinel_sync
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.lakewatch_sentinel_sync_schema.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      # Puts src/ on sys.path, so the pipeline file can import sentinel_mapping
+      root_path: ../src
+      libraries:
+        - file:
+            path: ../src/lakewatch_sentinel_sync.py
+      environment:
+        dependencies:
+          - cyber-spark-data-connectors==${var.connector_version}
+      configuration:
+        signals_table: ${var.signals_table}
+        lakewatch_catalog: ${var.lakewatch_catalog}
+        start_from: ${var.start_from}
+        tenant_id: ${var.tenant_id}
+        secret_scope: ${var.secret_scope}
+        client_id_key: ${var.client_id_key}
+        client_secret_key: ${var.client_secret_key}
+        dce: ${var.dce}
+        dcr_id: ${var.dcr_id}
+        dcs: ${var.dcs}

@@ -1,0 +1,6 @@
+resources:
+  schemas:
+    lakewatch_sentinel_sync_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Mirror of the Lakewatch signals synchronized to Microsoft Sentinel

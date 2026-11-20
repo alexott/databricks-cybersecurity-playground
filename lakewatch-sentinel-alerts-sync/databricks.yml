@@ -1,0 +1,36 @@
+# Databricks Asset Bundle for synchronization of Lakewatch signals to Microsoft Sentinel.
+# See README.md for deployment instructions.
+bundle:
+  name: lakewatch_sentinel_sync
+  engine: direct
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - tests/**
+    - terraform/**
+    - .venv/**
+    - "**/__pycache__/**"
+
+targets:
+  dev:
+    # Resources are prefixed with '[dev <user>]'. The schedule sets pause_status explicitly,
+    # so development mode doesn't pause it: pause it here.
+    mode: development
+    default: true
+    variables:
+      pause_status: PAUSED
+
+  # tenant_id, client_id_key, client_secret_key, dce and dcr_id are not committed: pass them with --var
+  # or put them in .databricks/bundle/prod-az/variable-overrides.json.
+  prod-az:
+    mode: production
+    workspace:
+      profile: az-alexott
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod
+    variables:
+      catalog: cybersecurity
+      lakewatch_catalog: lwv2_aottdb
+      secret_scope: aott-kv

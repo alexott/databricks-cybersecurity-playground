@@ -1,0 +1,14 @@
+resources:
+  jobs:
+    lakewatch_sentinel_sync:
+      name: lakewatch_sentinel_sync
+      description: Push new Lakewatch signals to Microsoft Sentinel
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: ${var.schedule}
+        timezone_id: ${var.timezone}
+        pause_status: ${var.pause_status}
+      tasks:
+        - task_key: sync
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.lakewatch_sentinel_sync_pipeline.id}

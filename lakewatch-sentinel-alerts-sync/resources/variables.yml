@@ -1,0 +1,43 @@
+variables:
+  lakewatch_catalog:
+    description: Lakewatch catalog (the one with the __lakewatch.signals view)
+  signals_table:
+    description: Lakewatch signals view
+    default: ${var.lakewatch_catalog}.__lakewatch.signals
+  start_from:
+    description: >-
+      Forward only signals created at or after this ISO 8601 timestamp (UTC if no offset),
+      e.g. '2026-11-01' or '2026-11-01T10:00:00Z'; empty forwards all signals
+    default: ""
+  catalog:
+    description: Catalog of the pipeline schema
+  schema:
+    description: Schema of the signals mirror (created by the bundle)
+    default: lakewatch_sentinel_sync
+  tenant_id:
+    description: Entra ID tenant of the service principal
+  secret_scope:
+    description: Secret scope with the service principal credentials
+  client_id_key:
+    description: Secret key with the service principal application (client) ID
+  client_secret_key:
+    description: Secret key with the service principal secret
+  dce:
+    description: Logs ingestion endpoint of the data collection endpoint (Terraform output dce)
+  dcr_id:
+    description: Immutable ID of the data collection rule (Terraform output dcr_id)
+  dcs:
+    description: Stream name of the data collection rule (Terraform output dcs)
+    default: Custom-LakewatchSignals_CL
+  connector_version:
+    description: Version of cyber-spark-data-connectors
+    default: 0.0.10
+  schedule:
+    description: Quartz cron schedule of the sync job
+    default: "0 */15 * * * ?"
+  timezone:
+    description: Time zone of the schedule
+    default: UTC
+  pause_status:
+    description: PAUSED or UNPAUSED (the dev target sets PAUSED)
+    default: UNPAUSED
