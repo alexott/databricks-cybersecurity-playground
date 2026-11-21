@@ -41,10 +41,11 @@ data "azurerm_client_config" "current" {
 }
 
 locals {
-  # One Sentinel alert per Lakewatch alert; suppressed signals have no alert and only count for the risk rules
+  # One Sentinel alert per Lakewatch alert; suppressed signals have no alert and only count for the risk rules.
+  # The age bound matters for the NRT rule (no query_period): a full refresh or a backfill doesn't re-raise old alerts.
   severity_query = <<-KQL
     LakewatchSignals()
-    | where not(Suppressed) and %s
+    | where TimeGenerated > ago(2h) and not(Suppressed) and %s
     | summarize arg_max(TimeGenerated, *), Signals = count() by AlertId
   KQL
 
