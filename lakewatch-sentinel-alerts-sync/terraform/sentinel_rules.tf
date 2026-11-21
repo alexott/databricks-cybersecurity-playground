@@ -58,7 +58,7 @@ data "azurerm_client_config" "current" {
 
 locals {
   # One Sentinel alert per Lakewatch alert (per rule for suppressed signals). The 2h lookback matters for the
-  # NRT rules: a full refresh or a backfill doesn't re-raise old alerts.
+  # NRT rule: a full refresh or a backfill doesn't re-raise old alerts.
   severity_query = <<-KQL
     ${local.fn}(2h)
     | where %s
@@ -73,17 +73,25 @@ locals {
     Signals          = "Signals"
   }
 
-  # NRT rules process the newly ingested signals exactly once: no gaps or overlaps between runs
-  severity_rules = var.enable_analytics_rules ? {
+  # Critical: an NRT rule, which processes the newly ingested signals once a minute (at most 30 alerts per run,
+  # Critical signals stay below). High/Medium: a scheduled rule (up to 150 alerts per run; a sync batch can have
+  # more than 30 Lakewatch alerts) over the signals ingested since its last run, with 5 minutes of overlap for
+  # its scheduling delay.
+  severity_rules = {
     critical = {
       title  = "Critical signal"
       filter = "Severity == \"Critical\""
     }
     high_medium = {
       title  = "High/Medium signal"
-      filter = "Severity in (\"High\", \"Medium\")"
+      filter = "Severity in (\"High\", \"Medium\") and IngestionTime > ago(20m)"
     }
-  } : {}
+  }
+
+  severity_entities = [
+    { entity = "Account", identifier = "FullName", column = "UserName" },
+    { entity = "IP", identifier = "Address", column = "SrcIp" },
+  ]
 
   risk_entity_defs = {
     user = { column = "UserName", entity = "Account", identifier = "FullName", title = "User" }
@@ -102,29 +110,78 @@ locals {
   }
 }
 
-resource "azurerm_sentinel_alert_rule_nrt" "severity" {
-  for_each                   = local.severity_rules
-  name                       = local.rule_names[each.key]
-  display_name               = "Lakewatch - ${each.value.title}"
-  description                = "A Lakewatch alert (or a rule's suppressed signals) with ${each.value.title}s"
+resource "azurerm_sentinel_alert_rule_nrt" "critical" {
+  count                      = local.analytics_rules
+  name                       = local.rule_names["critical"]
+  display_name               = "Lakewatch - ${local.severity_rules.critical.title}"
+  description                = "A Lakewatch alert (or a rule's suppressed signals) with Critical signals"
+  query                      = format(local.severity_query, local.severity_rules.critical.filter)
   log_analytics_workspace_id = data.azurerm_log_analytics_workspace.this.id
   enabled                    = !var.pause_analytics_rules
   severity                   = "High"
-  query                      = format(local.severity_query, each.value.filter)
   custom_details             = local.severity_custom_details
 
-  entity_mapping {
-    entity_type = "Account"
-    field_mapping {
-      identifier  = "FullName"
-      column_name = "UserName"
+  dynamic "entity_mapping" {
+    for_each = local.severity_entities
+    content {
+      entity_type = entity_mapping.value.entity
+      field_mapping {
+        identifier  = entity_mapping.value.identifier
+        column_name = entity_mapping.value.column
+      }
     }
   }
-  entity_mapping {
-    entity_type = "IP"
-    field_mapping {
-      identifier  = "Address"
-      column_name = "SrcIp"
+
+  event_grouping {
+    aggregation_method = "AlertPerResult"
+  }
+
+  alert_details_override {
+    display_name_format  = "Lakewatch: {{Summary}}"
+    severity_column_name = "SentinelSeverity"
+  }
+
+  incident {
+    create_incident_enabled = true
+    grouping {
+      enabled                = true
+      lookback_duration      = "P1D"
+      entity_matching_method = "Selected"
+      by_custom_details      = ["GroupKey"]
+    }
+  }
+
+  depends_on = [azurerm_log_analytics_saved_search.lakewatch_signals]
+}
+
+moved {
+  from = azurerm_sentinel_alert_rule_nrt.severity["critical"]
+  to   = azurerm_sentinel_alert_rule_nrt.critical[0]
+}
+
+resource "azurerm_sentinel_alert_rule_scheduled" "high_medium" {
+  count                      = local.analytics_rules
+  name                       = local.rule_names["high_medium"]
+  display_name               = "Lakewatch - ${local.severity_rules.high_medium.title}"
+  description                = "A Lakewatch alert (or a rule's suppressed signals) with High or Medium signals"
+  query                      = format(local.severity_query, local.severity_rules.high_medium.filter)
+  query_frequency            = "PT15M"
+  query_period               = "PT2H"
+  trigger_operator           = "GreaterThan"
+  trigger_threshold          = 0
+  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.this.id
+  enabled                    = !var.pause_analytics_rules
+  severity                   = "High"
+  custom_details             = local.severity_custom_details
+
+  dynamic "entity_mapping" {
+    for_each = local.severity_entities
+    content {
+      entity_type = entity_mapping.value.entity
+      field_mapping {
+        identifier  = entity_mapping.value.identifier
+        column_name = entity_mapping.value.column
+      }
     }
   }
 
@@ -215,7 +272,7 @@ resource "azurerm_sentinel_automation_rule" "label" {
       propertyName = "IncidentRelatedAnalyticRuleIds"
       operator     = "Contains"
       propertyValues = concat(
-        [for r in azurerm_sentinel_alert_rule_nrt.severity : r.id],
+        [azurerm_sentinel_alert_rule_nrt.critical[0].id, azurerm_sentinel_alert_rule_scheduled.high_medium[0].id],
         [for r in azurerm_sentinel_alert_rule_scheduled.risk : r.id],
       )
     }
@@ -241,7 +298,7 @@ resource "azurerm_sentinel_automation_rule" "critical" {
     conditionProperties = {
       propertyName   = "IncidentRelatedAnalyticRuleIds"
       operator       = "Contains"
-      propertyValues = [azurerm_sentinel_alert_rule_nrt.severity["critical"].id]
+      propertyValues = [azurerm_sentinel_alert_rule_nrt.critical[0].id]
     }
   }])
 

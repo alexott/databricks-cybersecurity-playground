@@ -104,6 +104,18 @@ variable "critical_playbook_id" {
   description = "Resource ID of a Logic App playbook to run for Critical incidents (none when empty)"
 }
 
+# Renamed: fails instead of silently enabling the rules of an old terraform.tfvars
+variable "analytics_rules_enabled" {
+  type        = bool
+  default     = null
+  description = "Deprecated: use pause_analytics_rules"
+
+  validation {
+    condition     = var.analytics_rules_enabled == null
+    error_message = "analytics_rules_enabled was renamed to pause_analytics_rules (pause_analytics_rules = true disables the rules)."
+  }
+}
+
 variable "pause_analytics_rules" {
   type        = bool
   default     = false

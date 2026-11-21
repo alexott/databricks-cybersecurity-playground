@@ -54,7 +54,7 @@ def test_parser_single_key():
 def test_empty_key_list_rejected(variable):
     result = console("local.parser_query", **{variable: "[]"})
     assert result.returncode != 0
-    assert "must not be empty" in result.stderr
+    assert "must not be empty" in " ".join(result.stderr.split())
 
 
 def test_parser_keeps_first_ingestion_within_lookback():
@@ -101,3 +101,18 @@ def test_names_include_base_name():
         "risk_user": "test-base-user-risk",
         "risk_ip": "test-base-ip-risk",
     }
+
+
+def test_severity_rules_filters():
+    rules = render("local.severity_rules")
+    assert rules["critical"]["filter"] == 'Severity == "Critical"'
+    # A scheduled rule (NRT rules cap at 30 alerts per run): the signals ingested since the last run,
+    # with 5 minutes of overlap for the rule's scheduling delay
+    assert rules["high_medium"]["filter"] == 'Severity in ("High", "Medium") and IngestionTime > ago(20m)'
+
+
+def test_renamed_pause_variable_rejected():
+    result = console("local.severity_rules", analytics_rules_enabled="false")
+    # terraform console can exit with 0 after a variable validation error: check the message
+    # Terraform wraps the message
+    assert "renamed to pause_analytics_rules" in " ".join(result.stderr.split())
