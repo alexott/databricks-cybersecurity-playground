@@ -197,7 +197,8 @@ Things to know:
 ### Testing the rules
 
 `scripts/send_test_signals.py` sends synthetic signals (`LakewatchCatalog = "synthetic-test"`) through the
-DCR: one Critical signal without entities, one High signal, and 15 suppressed Low signals of
+DCR: one Critical signal without entities, one High signal, one suppressed High signal, and 15 suppressed
+Low signals of
 `risk-user@synthetic.test` / `203.0.113.7` over 3 rules (risk score 15). With the service principal in
 `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`:
 

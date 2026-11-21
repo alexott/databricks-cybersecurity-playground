@@ -25,10 +25,10 @@ def test_build_test_signals_columns():
 
 def test_build_test_signals_severities():
     rows = build_test_signals(NOW)
-    assert len(rows) == 17
-    assert Counter(r["Severity"] for r in rows) == {"Critical": 1, "High": 1, "Low": 15}
+    assert len(rows) == 18
+    assert Counter(r["Severity"] for r in rows) == {"Critical": 1, "High": 2, "Low": 15}
     ids = {r["SignalId"] for r in rows}
-    assert len(ids) == 17
+    assert len(ids) == 18
     assert ids.isdisjoint(r["SignalId"] for r in build_test_signals(NOW))
 
 
@@ -52,8 +52,13 @@ def test_build_test_signals_reuses_alert_id():
     uuid.UUID(critical["AlertId"])
 
 
-def test_build_test_signals_low_are_suppressed():
-    # Lakewatch sets alert_id = "suppressed" on signals that don't raise an alert (all Low ones on lwv2_aottdb)
+def test_build_test_signals_suppressed():
+    # Lakewatch sets alert_id = "suppressed" on signals that don't raise an alert (all Low ones on lwv2_aottdb,
+    # and some others): the Low ones and one High signal of its own rule (an incident per rule)
     rows = build_test_signals(NOW)
     assert all(r["AlertId"] == "suppressed" for r in by_severity(rows, "Low"))
-    assert all(r["AlertId"] != "suppressed" for r in rows if r["Severity"] != "Low")
+    (suppressed_high,) = [r for r in by_severity(rows, "High") if r["AlertId"] == "suppressed"]
+    assert suppressed_high["RuleName"] == "synthetic.test.suppressed_high_rule"
+    assert {"user", "src_ip"} <= set(suppressed_high["Context"])
+    (critical,) = by_severity(rows, "Critical")
+    assert critical["AlertId"] != "suppressed"

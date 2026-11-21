@@ -1,7 +1,8 @@
 """Send synthetic Lakewatch signals to LakewatchSignals_CL, to test the Sentinel analytics rules.
 
 The signals have LakewatchCatalog = "synthetic-test" and current timestamps: one Critical signal without
-entities, one High signal, and 15 Low signals for one user and IP over 3 rules (enough for the risk rules).
+entities, one High signal, one suppressed High signal, and 15 suppressed Low signals for one user and IP over
+3 rules (enough for the risk rules).
 The service principal credentials come from AZURE_TENANT_ID, AZURE_CLIENT_ID and AZURE_CLIENT_SECRET.
 
     python scripts/send_test_signals.py \\
@@ -46,6 +47,9 @@ def build_test_signals(now: datetime, alert_id: str | None = None) -> list[dict]
                 alert_id or str(uuid.uuid4())),
         _signal(now, "High", "synthetic.test.high_rule",
                 {"user": "high-user@synthetic.test", "src_ip": "198.51.100.10"}, str(uuid.uuid4())),
+        # A suppressed High signal: its incident is per rule, not per Lakewatch alert
+        _signal(now, "High", "synthetic.test.suppressed_high_rule",
+                {"user": "suppressed-user@synthetic.test", "src_ip": "198.51.100.20"}, "suppressed"),
     ]
     # Like Lakewatch, the Low signals don't raise an alert: alert_id is "suppressed"
     for i in range(1, 4):
