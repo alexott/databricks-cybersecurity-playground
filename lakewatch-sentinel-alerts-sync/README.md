@@ -151,9 +151,9 @@ With `enable_analytics_rules = true` (needs Microsoft Sentinel on the workspace)
 
 | Resource | What it does |
 |---|---|
-| Function `LakewatchSignals()` | Signals without re-sent duplicates (one row per `SignalId`), with `UserName` and `SrcIp` taken from `Context`, `SeverityScore` (Critical 10, High 5, Medium 3, Low 1), `SentinelSeverity` (Critical becomes High), `Suppressed`, and `IngestionTime` |
-| `Lakewatch - Critical signal` (NRT) | One alert per Lakewatch alert with Critical signals; incidents grouped by `LakewatchAlertId` (24h) |
-| `Lakewatch - High/Medium signal` (every 15 minutes) | The same for High and Medium signals |
+| Function `LakewatchSignals(lookback)` | Signals of the last `lookback` (default `1d`) without re-sent duplicates (the first copy of each `SignalId`), with `UserName` and `SrcIp` taken from `Context`, `SeverityScore` (Critical 10, High 5, Medium 3, Low 1), `SentinelSeverity` (Critical becomes High), `Suppressed`, `GroupKey`, and `IngestionTime` |
+| `Lakewatch - Critical signal` (NRT) | One alert per `GroupKey` with Critical signals: the Lakewatch alert, or the rule for suppressed signals; incidents grouped by `GroupKey` (24h) |
+| `Lakewatch - High/Medium signal` (NRT) | The same for High and Medium signals |
 | `Lakewatch - User risk`, `Lakewatch - IP risk` (hourly) | A user or IP with a risk score of `risk_threshold` or more, or `distinct_rules_threshold` or more distinct rules, in 24 hours; incidents grouped by entity (24h) |
 | Automation `Lakewatch - label incidents` | Label `Lakewatch` on their incidents |
 | Automation `Lakewatch - Critical` | Label `Lakewatch-Critical`, status Active, and the playbook `critical_playbook_id` if set |
@@ -161,28 +161,36 @@ With `enable_analytics_rules = true` (needs Microsoft Sentinel on the workspace)
 | Variable | Default | Description |
 |---|---|---|
 | `enable_analytics_rules` | `false` | Create the function and the rules |
-| `analytics_rules_enabled` | `true` | `false` keeps the rules, disabled |
+| `pause_analytics_rules` | `false` | Keep the rules, disabled |
 | `user_context_keys` | `["user", "user_name", "actor", "requester"]` | `Context` keys with the user, the first non-empty one wins |
 | `ip_context_keys` | `["src_ip", "source_ip"]` | `Context` keys with the source IP |
 | `risk_threshold` | `15` | Risk score of the risk rules |
 | `distinct_rules_threshold` | `3` | Distinct rules of the risk rules |
 | `critical_playbook_id` | empty | Logic App playbook for Critical incidents |
+| `parser_function_name` | `LakewatchSignals` | Name of the function |
 
 Things to know:
 
 - **Suppressed signals.** Lakewatch sets `alert_id = "suppressed"` on signals that don't raise a Lakewatch
-  alert (on the test catalog: all Low ones and part of the others). The severity rules skip them; the risk
-  rules count them.
+  alert (on the test catalog: all Low ones and part of the others). Suppressed Critical, High and Medium
+  signals raise alerts grouped per Lakewatch rule (`GroupKey = rule:<RuleId>`, also used for signals without
+  an alert ID), so a burst of them gives one incident per rule a day. The risk rules count all signals.
 - **Ingestion time, not `TimeGenerated`.** `TimeGenerated` is the signal's `created_at`, which is behind the
-  ingestion time (by up to ~25 minutes with the default schedule). The severity rules look back 2 hours and
-  select the signals ingested since their last run, so signals that are more than 2 hours old when they
-  reach Sentinel (a backfill with `start_from` in the past, a sync outage of more than 2 hours) don't raise
-  alerts. The risk rules see 24 hours of signals, and fire when the entity got a signal in the last hour.
+  ingestion time (by up to ~25 minutes with the default schedule). The severity rules are near-real-time
+  rules: they process the newly ingested signals once, but only signals created in the last 2 hours, so a
+  backfill with `start_from` in the past, a full refresh, or signals after a sync outage of more than 2 hours
+  don't raise alerts. The risk rules see 24 hours of signals, and fire when the entity got a new signal in
+  the last 75 minutes (they run hourly).
+- **Re-sent signals** (a full refresh, a retried upload) count once in the risk rules. A severity rule sees
+  a re-sent signal of the last 2 hours as new: its alert joins the existing incident.
 - **Entities.** Signals without a user or IP key in `Context` still raise severity alerts, without entities.
   Add keys to `user_context_keys`/`ip_context_keys` for the rules you have.
 - **The playbook is a placeholder.** To run one, create a Logic App with the Microsoft Sentinel incident
   trigger, give Microsoft Sentinel the `Microsoft Sentinel Automation Contributor` role on its resource
   group, and set `critical_playbook_id` to its resource ID.
+- **Several deployments in one workspace** need different `base_name`, `table_name` and
+  `parser_function_name` values (rule names come from `base_name`).
+- **Ad-hoc queries:** `LakewatchSignals(7d)` limits the scan to 7 days; `LakewatchSignals()` scans 1 day.
 - **Sync failures** are reported by the job, not by Sentinel: set the bundle variable `notification_emails`
   (a list, so put it into `variable-overrides.json`).
 

@@ -62,12 +62,28 @@ variable "user_context_keys" {
   type        = list(string)
   default     = ["user", "user_name", "actor", "requester"]
   description = "Context keys with the user of a signal, the first non-empty one wins"
+
+  validation {
+    condition     = length(var.user_context_keys) > 0
+    error_message = "user_context_keys must not be empty."
+  }
 }
 
 variable "ip_context_keys" {
   type        = list(string)
   default     = ["src_ip", "source_ip"]
   description = "Context keys with the source IP of a signal, the first non-empty one wins"
+
+  validation {
+    condition     = length(var.ip_context_keys) > 0
+    error_message = "ip_context_keys must not be empty."
+  }
+}
+
+variable "parser_function_name" {
+  type        = string
+  default     = "LakewatchSignals"
+  description = "Name of the parser function in the workspace (change it for a second deployment in one workspace)"
 }
 
 variable "risk_threshold" {
@@ -88,8 +104,8 @@ variable "critical_playbook_id" {
   description = "Resource ID of a Logic App playbook to run for Critical incidents (none when empty)"
 }
 
-variable "analytics_rules_enabled" {
+variable "pause_analytics_rules" {
   type        = bool
-  default     = true
-  description = "Enable the analytics and automation rules (false keeps them, disabled)"
+  default     = false
+  description = "Keep the analytics and automation rules, disabled"
 }
