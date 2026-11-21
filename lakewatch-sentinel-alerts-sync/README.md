@@ -145,6 +145,63 @@ LakewatchSignals_CL
 | summarize signals = count(), rules = make_set(RuleName) by Severity, src_ip
 ```
 
+## Sentinel analytics rules
+
+With `enable_analytics_rules = true` (needs Microsoft Sentinel on the workspace), Terraform also creates:
+
+| Resource | What it does |
+|---|---|
+| Function `LakewatchSignals()` | Signals without re-sent duplicates (one row per `SignalId`), with `UserName` and `SrcIp` taken from `Context`, `SeverityScore` (Critical 10, High 5, Medium 3, Low 1), `SentinelSeverity` (Critical becomes High), `Suppressed`, and `IngestionTime` |
+| `Lakewatch - Critical signal` (NRT) | One alert per Lakewatch alert with Critical signals; incidents grouped by `LakewatchAlertId` (24h) |
+| `Lakewatch - High/Medium signal` (every 15 minutes) | The same for High and Medium signals |
+| `Lakewatch - User risk`, `Lakewatch - IP risk` (hourly) | A user or IP with a risk score of `risk_threshold` or more, or `distinct_rules_threshold` or more distinct rules, in 24 hours; incidents grouped by entity (24h) |
+| Automation `Lakewatch - label incidents` | Label `Lakewatch` on their incidents |
+| Automation `Lakewatch - Critical` | Label `Lakewatch-Critical`, status Active, and the playbook `critical_playbook_id` if set |
+
+| Variable | Default | Description |
+|---|---|---|
+| `enable_analytics_rules` | `false` | Create the function and the rules |
+| `analytics_rules_enabled` | `true` | `false` keeps the rules, disabled |
+| `user_context_keys` | `["user", "user_name", "actor", "requester"]` | `Context` keys with the user, the first non-empty one wins |
+| `ip_context_keys` | `["src_ip", "source_ip"]` | `Context` keys with the source IP |
+| `risk_threshold` | `15` | Risk score of the risk rules |
+| `distinct_rules_threshold` | `3` | Distinct rules of the risk rules |
+| `critical_playbook_id` | empty | Logic App playbook for Critical incidents |
+
+Things to know:
+
+- **Suppressed signals.** Lakewatch sets `alert_id = "suppressed"` on signals that don't raise a Lakewatch
+  alert (on the test catalog: all Low ones and part of the others). The severity rules skip them; the risk
+  rules count them.
+- **Ingestion time, not `TimeGenerated`.** `TimeGenerated` is the signal's `created_at`, which is behind the
+  ingestion time (by up to ~25 minutes with the default schedule). The severity rules look back 2 hours and
+  select the signals ingested since their last run, so signals that are more than 2 hours old when they
+  reach Sentinel (a backfill with `start_from` in the past, a sync outage of more than 2 hours) don't raise
+  alerts. The risk rules see 24 hours of signals, and fire when the entity got a signal in the last hour.
+- **Entities.** Signals without a user or IP key in `Context` still raise severity alerts, without entities.
+  Add keys to `user_context_keys`/`ip_context_keys` for the rules you have.
+- **The playbook is a placeholder.** To run one, create a Logic App with the Microsoft Sentinel incident
+  trigger, give Microsoft Sentinel the `Microsoft Sentinel Automation Contributor` role on its resource
+  group, and set `critical_playbook_id` to its resource ID.
+- **Sync failures** are reported by the job, not by Sentinel: set the bundle variable `notification_emails`
+  (a list, so put it into `variable-overrides.json`).
+
+### Testing the rules
+
+`scripts/send_test_signals.py` sends synthetic signals (`LakewatchCatalog = "synthetic-test"`) through the
+DCR: one Critical signal without entities, one High signal, and 15 suppressed Low signals of
+`risk-user@synthetic.test` / `203.0.113.7` over 3 rules (risk score 15). With the service principal in
+`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`:
+
+```sh
+.venv/bin/python scripts/send_test_signals.py \
+  --dce "$(terraform -chdir=terraform output -raw dce)" \
+  --dcr-id "$(terraform -chdir=terraform output -raw dcr_id)"
+```
+
+`--alert-id <Critical alert ID>` reuses a Lakewatch alert ID, to check that the new alert joins the
+existing incident. Exclude the synthetic signals in queries with `where LakewatchCatalog != "synthetic-test"`.
+
 ## Development
 
 ```sh
@@ -154,6 +211,8 @@ poetry run pytest
 
 ## Follow-ups
 
-- A Sentinel scheduled analytics rule that creates incidents from `LakewatchSignals_CL` (severity
-  mapping, entities from `Context`, link to the Lakewatch alert).
+- More Sentinel rules: correlation with other sources (threat intelligence, `SigninLogs`, Defender
+  `SecurityAlert`), rule sequences defined in a watchlist, anomalies of the signal volume per rule.
+- MITRE ATT&CK tactics and techniques of the signals (from the Lakewatch rules), for Sentinel's tactic fields
+  and tactic-based correlation.
 - Synchronization of Lakewatch alerts (rather than signals) through the Lakewatch REST API.

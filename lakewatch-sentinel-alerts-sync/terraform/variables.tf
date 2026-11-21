@@ -87,3 +87,9 @@ variable "critical_playbook_id" {
   default     = ""
   description = "Resource ID of a Logic App playbook to run for Critical incidents (none when empty)"
 }
+
+variable "analytics_rules_enabled" {
+  type        = bool
+  default     = true
+  description = "Enable the analytics and automation rules (false keeps them, disabled)"
+}

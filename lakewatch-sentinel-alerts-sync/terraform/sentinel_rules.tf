@@ -63,6 +63,7 @@ locals {
 
 resource "azurerm_sentinel_alert_rule_nrt" "critical" {
   count                      = local.analytics_rules
+  enabled                    = var.analytics_rules_enabled
   name                       = "lakewatch-critical-signal"
   display_name               = "Lakewatch - Critical signal"
   description                = "A Lakewatch alert with Critical signals"
@@ -110,6 +111,7 @@ resource "azurerm_sentinel_alert_rule_nrt" "critical" {
 
 resource "azurerm_sentinel_alert_rule_scheduled" "high_medium" {
   count                      = local.analytics_rules
+  enabled                    = var.analytics_rules_enabled
   name                       = "lakewatch-high-medium-signal"
   display_name               = "Lakewatch - High/Medium signal"
   description                = "A Lakewatch alert with High or Medium signals"
@@ -163,6 +165,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "high_medium" {
 # Many weak signals for one entity: fires when the entity got a new signal since the last run
 resource "azurerm_sentinel_alert_rule_scheduled" "risk" {
   for_each                   = local.risk_entities
+  enabled                    = var.analytics_rules_enabled
   name                       = "lakewatch-${each.key}-risk"
   display_name               = "Lakewatch - ${each.value.title} risk"
   description                = "A ${each.value.title} with a high Lakewatch risk score or many distinct Lakewatch rules in 24 hours"
@@ -217,6 +220,7 @@ resource "azurerm_sentinel_alert_rule_scheduled" "risk" {
 
 resource "azurerm_sentinel_automation_rule" "label" {
   count                      = local.analytics_rules
+  enabled                    = var.analytics_rules_enabled
   name                       = uuidv5("url", "lakewatch-sentinel-alerts-sync/label")
   display_name               = "Lakewatch - label incidents"
   log_analytics_workspace_id = data.azurerm_log_analytics_workspace.this.id
@@ -243,6 +247,7 @@ resource "azurerm_sentinel_automation_rule" "label" {
 
 resource "azurerm_sentinel_automation_rule" "critical" {
   count                      = local.analytics_rules
+  enabled                    = var.analytics_rules_enabled
   name                       = uuidv5("url", "lakewatch-sentinel-alerts-sync/critical")
   display_name               = "Lakewatch - Critical"
   log_analytics_workspace_id = data.azurerm_log_analytics_workspace.this.id
