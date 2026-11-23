@@ -221,8 +221,8 @@ existing incident. Exclude the synthetic signals in queries with `where Lakewatc
 ## Development
 
 ```sh
-poetry install --with test
-poetry run pytest
+uv sync
+uv run pytest
 ```
 
 The tests of the Sentinel rules render the KQL with `terraform console`: they need `terraform init` in

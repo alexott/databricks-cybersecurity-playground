@@ -35,10 +35,11 @@ checkpoints in it.
 
 The bundle has Python code (the Genie space and the dashboard, see [Genie space](#genie-space)
 and [Dashboard](#dashboard)), so install the
-`bundle` dependency group into the project's `.venv` first:
+`bundle` dependency group into the project's `.venv` first (`uv sync` installs all
+dependency groups):
 
 ```sh
-poetry install --with bundle
+uv sync
 databricks bundle validate -t dev --profile <profile>
 databricks bundle deploy -t dev --profile <profile>
 ```
@@ -639,9 +640,8 @@ tests/                          pytest + pytest-spark unit tests and sample reco
 ## Tests
 
 ```sh
-poetry env use "$(uv python find 3.12)"
-poetry install --with test
-poetry run pytest
+uv sync
+uv run pytest
 ```
 
 The tests run locally on PySpark (no Databricks connection needed): pure-Python
