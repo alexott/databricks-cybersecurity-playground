@@ -11,6 +11,7 @@ Different pieces of code related to doing cybersecurity on Databricks
 * [iocs-ingest](iocs-ingest/) - source code for ingesting data with Filebeat's Threat Intel module.
 * [dlt_modern_stuff](dlt_modern_stuff/) - source code that demonstrates the use of latest feature of DLT (append flows, sinks, direct publishing).
 * [blog-posts/cve-weakness-attack-graph](blog-posts/cve-weakness-attack-graph/) - source code for blog post "Ranking CVEs by ATT&CK mapping breadth".
+* [blog-posts/shared-component-blast-radius](blog-posts/shared-component-blast-radius/) - source code for blog post "Finding shared-component vulnerability families with GitHub Advisories and OSV".
 * [graph-analytics-blog](graph-analytics-blog/) - source code for blog post "Graph analytics for cybersecurity data in the lakehouse".
 * [threat-analyst-agentbricks](threat-analyst-agentbricks/) - an example of cybersecurity agent built on top of Databricks Agent Bricks.
 * [web-graph-analysis](web-graph-analysis/) - source code for blog post "Scoring and clustering domain indicators with the Common Crawl web graph".
