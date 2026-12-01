@@ -4,6 +4,10 @@ resources:
       name: vuln_cve_v5
       description: Incremental load of CVE v5 records (cvelistV5 deltaLog) into cves_v5_raw and cves_v5 (falls back to a full load)
       max_concurrent_runs: 1
+      # The first deploy creates it after the initial load ran (resources/bootstrap.job_runs.yml)
+      lifecycle:
+        depends_on:
+          - resource: job_runs.init_cve_v5
       # Serverless STANDARD mode: slower startup, lower cost than PERFORMANCE_OPTIMIZED
       performance_target: STANDARD
       schedule:

@@ -6,12 +6,11 @@ bundle:
 
 python:
   venv_path: .venv
-  resources:
-    # The Genie space, only with --var genie=true.
-    - 'resources_py:load_resources'
   mutators:
     # The Genie space file uses the lw-field table names; this rewrites them with genie_table_mapping.
     - 'genie_agent_retarget:retarget_genie_spaces'
+    # Adds the "Ask Genie" button (for the Genie space) to the dashboard.
+    - 'mutators.genie_link:link_genie_space'
 
 include:
   - resources/*.yml
@@ -22,7 +21,7 @@ sync:
     - .venv/**
     - genie/**
     - dashboards/**
-    - resources_py/**
+    - mutators/**
     - "**/__pycache__/**"
 
 targets:
@@ -54,9 +53,6 @@ targets:
     variables:
       catalog: cybersecurity
       schema: datasets
-      genie: true
-      dashboard: true
-      warehouse_id: 36b8c996a42c066d # Lakewatch Warehouse
 
   prod-lw:
     mode: production
@@ -66,6 +62,3 @@ targets:
     variables:
       catalog: fe_lakewatch_catalog
       schema: lakewatch_field
-      genie: true
-      dashboard: true
-      warehouse_id: 50868588ed2af545 # Lakewatch Warehouse

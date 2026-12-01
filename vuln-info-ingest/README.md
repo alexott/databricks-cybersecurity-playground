@@ -33,8 +33,8 @@ with `databricks bundle deployment bind reference <catalog>.<schema>.<volume> -t
 Note that `bundle destroy` deletes the Volume, including the silver streaming
 checkpoints in it.
 
-The bundle has Python code (the Genie space and the dashboard, see [Genie space](#genie-space)
-and [Dashboard](#dashboard)), so install the
+The bundle has Python mutators (they adapt the Genie space and the dashboard, see
+[Genie space](#genie-space) and [Dashboard](#dashboard)), so install the
 `bundle` dependency group into the project's `.venv` first (`uv sync` installs all
 dependency groups):
 
@@ -43,6 +43,8 @@ uv sync
 databricks bundle validate -t dev --profile <profile>
 databricks bundle deploy -t dev --profile <profile>
 ```
+
+The first deploy of a target also loads the data, so it can take hours. See [First run](#first-run).
 
 All jobs run on serverless compute in the `STANDARD` performance mode
 (`performance_target` in the job YAML): startup is slower than
@@ -66,9 +68,8 @@ Bundle variables (`resources/variables.yml`):
 | `attack_schedule` | `0 30 4 ? * MON` | Schedule of the ATT&CK job (weekly; ATT&CK is released about twice a year) |
 | `timezone` | `UTC` | Time zone of the schedules |
 | `pause_status` | `UNPAUSED` | `PAUSED` or `UNPAUSED`; the `dev` target sets `PAUSED` |
-| `genie` | `false` | `true` adds the Genie space (after the jobs loaded the tables) |
-| `dashboard` | `false` | `true` adds the AI/BI dashboard |
-| `warehouse_id` | `""` | SQL warehouse of the Genie space and the dashboard (needed when `genie` or `dashboard` is `true`) |
+| `warehouse_name` | `Lakewatch Warehouse` | Name of the SQL warehouse of the Genie space and the dashboard |
+| `warehouse_id` | lookup of `warehouse_name` | SQL warehouse of the Genie space and the dashboard; `--var warehouse_id=<id>` skips the lookup |
 | `genie_parent_path` | `/Workspace/Users/<current user>` | Workspace folder of the Genie space |
 | `genie_table_mapping` | `fe_lakewatch_catalog.lakewatch_field: ${var.catalog}.${var.schema}` | Table name rewrite rules for the Genie space |
 
@@ -78,8 +79,7 @@ line, e.g. `--var schedule="0 0 */3 * * ?"` for all sources or
 (job names prefixed with `[dev <user>]`) and pauses the schedules; `prod` runs them.
 
 `prod-az` and `prod-lw` are `prod` pinned to one workspace each (`workspace.profile`
-`az-alexott` / `lw-field`), with their catalog, schema, warehouse, Genie space and dashboard
-set, so `databricks bundle deploy -t prod-lw` needs no `--profile` or `--var`. They keep the
+`az-alexott` / `lw-field`), with their catalog and schema set, so `databricks bundle deploy -t prod-lw` needs no `--profile` or `--var`. They keep the
 `prod` deployment folder (`root_path` ends in `/prod`). Deploying one bundle target to
 several workspaces mixes up their state: the local state cache
 (`.databricks/bundle/<target>`) is per target, not per workspace, so use one target per
@@ -87,28 +87,39 @@ workspace.
 
 ## First run
 
-CVE v5 and OSV need a full load before the periodic job can work incrementally. Run
-each initial-load job once:
+The first `bundle deploy` of a target loads the data. The `job_runs` of
+`resources/bootstrap.job_runs.yml` start these jobs, in parallel, and the deploy waits until
+they finish:
+
+| Run | Job | Why |
+|---|---|---|
+| `init_cve_v5`, `init_osv` | `vuln_cve_v5_initial_load`, `vuln_osv_initial_load` | Full load; the periodic job then works incrementally |
+| `init_epss` | `vuln_epss_initial_load` | EPSS score history since 2021 (the periodic job only looks back `lookback_days`, 14 by default) |
+| `init_cwe_capec_attack` | `vuln_cwe_capec_attack` | The `cwe_capec_attack` edge table |
+| `init_ghsa`, `init_kev`, `init_cwe` | `vuln_ghsa`, `vuln_kev`, `vuln_cwe` | First snapshot (these jobs always load a full snapshot) |
+
+The deploy is ordered with `lifecycle.depends_on`:
+
+- `vuln_cve_v5`, `vuln_osv` and `vuln_epss` (the periodic jobs) depend on their initial-load
+  run. The first deploy creates them after the full load ends, so a scheduled run can't
+  overlap it.
+- The Genie space depends on all the runs, because Genie checks its tables when the space is
+  created. The dashboard references the Genie space, so it comes after the space.
+
+A run fires once. Later deploys don't start it again, unless its settings in
+`bootstrap.job_runs.yml` change or it didn't succeed: a failed run fails the deploy, the
+error names the failed task, and the next deploy starts the run again. If you interrupt a
+deploy while it waits, the next deploy waits for the same run. `job_runs` need the direct
+deployment engine (`engine: direct`), and they are experimental in the Databricks CLI.
+`bundle destroy` leaves the runs alone.
+
+To load again later, run a job yourself:
 
 ```sh
 databricks bundle run vuln_cve_v5_initial_load -t <target> --profile <profile>
-databricks bundle run vuln_osv_initial_load -t <target> --profile <profile>
 ```
 
-To build the `cwe_capec_attack` edge table, run its one-time job:
-
-```sh
-databricks bundle run vuln_cwe_capec_attack -t <target> --profile <profile>
-```
-
-For the EPSS score history since 2021, run the EPSS backfill once (the periodic job
-only looks back `lookback_days`, 14 by default):
-
-```sh
-databricks bundle run vuln_epss_initial_load -t <target> --profile <profile>
-```
-
-GHSA, KEV, CWE, ATT&CK and ATLAS always load a full snapshot, so their periodic jobs need no preparation.
+ATT&CK and ATLAS always load a full snapshot, so their periodic jobs need no preparation.
 Full loads are idempotent `MERGE`s and safe to re-run, but don't run an initial-load
 job while the matching periodic job is running (pause the periodic job first).
 
@@ -122,21 +133,15 @@ questions.
 
 | Part | Where |
 |---|---|
-| Resource | `resources_py/genie.py`, added by `resources_py:load_resources` only with `--var genie=true` |
+| Resource | `resources/analysis_of_vulnerabilities.genie_space.yml`, with `lifecycle.depends_on` on the runs of [First run](#first-run) |
 | Definition | `genie/analysis_of_vulnerabilities.geniespace.json` (written against `fe_lakewatch_catalog.lakewatch_field`) |
 | Retargeting | the `genie_agent_retarget` mutator of [pydabs-genie-agent-retarget](https://github.com/alexott/pydabs-genie-agent-retarget) rewrites the table names (in the table list, all SQL and the instructions) with `genie_table_mapping`, by default to `${var.catalog}.${var.schema}` |
 
-Genie checks the tables when the space is created, so the space isn't deployed by
-default (`genie` is `false`). Run the jobs of [First run](#first-run) and the periodic jobs
-once, then deploy again with the space:
-
-```sh
-databricks bundle deploy -t <target> --profile <profile> --var genie=true --var warehouse_id=<warehouse-id>
-```
-
-Keep passing `--var genie=true` (or set `genie` and `warehouse_id` in
-`targets.<target>.variables`): a deploy without it deletes the space. Users of the space
-need `CAN_USE` on the warehouse and `SELECT` on the tables.
+Genie checks the tables when the space is created, so the first deploy creates the space
+after the runs of [First run](#first-run) loaded the tables. The space uses the warehouse
+named `warehouse_name` (`Lakewatch Warehouse` by default). Pass
+`--var warehouse_name=<name>` or `--var warehouse_id=<id>` to use another one. Users of the
+space need `CAN_USE` on the warehouse and `SELECT` on the tables.
 
 To edit the space in the UI and keep Git in sync, edit it on a workspace that uses the
 names of the file (`fe_lakewatch_catalog.lakewatch_field`), then write it back:
@@ -160,17 +165,15 @@ The AI/BI dashboard "Vulnerability Intelligence" has five pages:
 
 | Part | Where |
 |---|---|
-| Resource | `resources_py/dashboard.py`, added by `resources_py:load_resources` only with `--var dashboard=true` |
+| Resource | `resources/vulnerability_intelligence.dashboard.yml` |
 | Definition | `dashboards/vulnerability_intelligence.lvdash.json`; queries use bare table names, `dataset_catalog` / `dataset_schema` point them to `${var.catalog}.${var.schema}` |
-| Genie link | with `--var genie=true` as well, the dashboard gets an "Ask Genie" button for the Genie space |
+| Genie link | the `mutators/genie_link.py` mutator adds an "Ask Genie" button for the Genie space; the reference to the space id orders the dashboard after the space |
 
 ```sh
-databricks bundle deploy -t <target> --profile <profile> --var dashboard=true --var genie=true --var warehouse_id=<warehouse-id>
 databricks bundle open vulnerability_intelligence -t <target> --profile <profile>
 ```
 
-As with the Genie space, keep passing `--var dashboard=true`: a deploy without it deletes the
-dashboard. Viewers need `CAN_USE` on the warehouse and `SELECT` on the tables (or publish the
+The dashboard uses the same warehouse as the Genie space. Viewers need `CAN_USE` on the warehouse and `SELECT` on the tables (or publish the
 dashboard with embedded credentials). To keep Git in sync after editing in the UI, write the
 draft back (drop the `genieSpace` setting, the bundle adds it):
 
@@ -616,9 +619,14 @@ Notes:
 databricks.yml                  bundle definition and targets
 resources/variables.yml         bundle variables
 resources/vuln_*.job.yml        one file per job
+resources/bootstrap.job_runs.yml
+                                runs that load the data on the first deploy
+resources/analysis_of_vulnerabilities.genie_space.yml
+                                the Genie space
+resources/vulnerability_intelligence.dashboard.yml
+                                the AI/BI dashboard
 resources/reference.volume.yml  the scratch Volume
-resources_py/                   the Genie space and the dashboard (Python resources, with
-                                --var genie=true / --var dashboard=true)
+mutators/genie_link.py          bundle mutator: "Ask Genie" button of the dashboard
 genie/                          serialized Genie space definitions
 dashboards/                     serialized AI/BI dashboard definitions
 src/common/

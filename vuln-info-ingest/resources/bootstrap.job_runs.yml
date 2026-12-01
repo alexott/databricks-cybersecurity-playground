@@ -1,0 +1,24 @@
+# Runs that load the tables on the first `bundle deploy` of a target (direct engine).
+# `bundle deploy` waits for them (they run in parallel); a failed run fails the deploy and
+# runs again on the next deploy. With no lifecycle.triggers, a run fires again only when its
+# own settings here change, not on every deploy or when the job changes.
+# The Genie space depends on all of them (Genie checks its tables when the space is created),
+# and the periodic CVE v5, OSV and EPSS jobs on their initial load, so their schedules can't
+# start while the full load runs.
+resources:
+  job_runs:
+    init_cve_v5:
+      job_id: ${resources.jobs.vuln_cve_v5_initial_load.id}
+    init_osv:
+      job_id: ${resources.jobs.vuln_osv_initial_load.id}
+    init_epss:
+      job_id: ${resources.jobs.vuln_epss_initial_load.id}
+    init_cwe_capec_attack:
+      job_id: ${resources.jobs.vuln_cwe_capec_attack.id}
+    # GHSA, KEV and CWE load a full snapshot: their periodic jobs need no initial load.
+    init_ghsa:
+      job_id: ${resources.jobs.vuln_ghsa.id}
+    init_kev:
+      job_id: ${resources.jobs.vuln_kev.id}
+    init_cwe:
+      job_id: ${resources.jobs.vuln_cwe.id}

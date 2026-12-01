@@ -1,0 +1,35 @@
+# The Genie space (Genie Agent) "Analysis of Vulnerabilities". The space file uses the names
+# fe_lakewatch_catalog.lakewatch_field; the genie_agent_retarget mutator (databricks.yml)
+# rewrites them with genie_table_mapping.
+resources:
+  genie_spaces:
+    analysis_of_vulnerabilities:
+      title: Analysis of Vulnerabilities
+      description: |-
+        This space provides vulnerability intelligence for triage and patch prioritization, combining CVE v5 records with exploitation, exploit-prediction, open-source package and weakness data.
+
+        **Capabilities:**
+        - Analyze CVE trends, severity (CVSS), SSVC signals, assigners, and affected vendors/products (CVE v5).
+        - Identify vulnerabilities confirmed as exploited in the wild, ransomware use, and CISA remediation due dates (CISA KEV).
+        - Prioritize by probability of exploitation in the next 30 days and track how that probability changes over time (FIRST EPSS, current and daily history).
+        - Assess open-source package exposure by ecosystem, package and fixed version (GitHub Security Advisories, OSV).
+        - Classify weaknesses (CWE catalog) and relate them to CAPEC attack patterns and MITRE ATT&CK techniques.
+
+        **Limitations:**
+        - No asset inventory, so it cannot tell which vulnerabilities affect your environment.
+        - No patch or remediation status beyond CISA KEV required actions and due dates.
+        - CWE-to-ATT&CK links are weakness-based associations, not observed attacker behavior.
+      warehouse_id: ${var.warehouse_id}
+      parent_path: ${var.genie_parent_path}
+      file_path: ../genie/analysis_of_vulnerabilities.geniespace.json
+      # Genie checks the tables when the space is created: create it after the runs that load
+      # them (resources/bootstrap.job_runs.yml).
+      lifecycle:
+        depends_on:
+          - resource: job_runs.init_cve_v5
+          - resource: job_runs.init_osv
+          - resource: job_runs.init_epss
+          - resource: job_runs.init_cwe_capec_attack
+          - resource: job_runs.init_ghsa
+          - resource: job_runs.init_kev
+          - resource: job_runs.init_cwe

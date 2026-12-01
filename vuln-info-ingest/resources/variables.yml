@@ -45,17 +45,13 @@ variables:
   pause_status:
     description: PAUSED or UNPAUSED (the dev target sets PAUSED)
     default: UNPAUSED
-  genie:
-    description: >-
-      Create the Genie space. Use true only after the jobs loaded the tables (Genie checks
-      them); also set warehouse_id.
-    default: false
-  dashboard:
-    description: Create the AI/BI dashboard; also set warehouse_id.
-    default: false
+  warehouse_name:
+    description: Name of the SQL warehouse of the Genie space and the dashboard (warehouse_id looks it up)
+    default: Lakewatch Warehouse
   warehouse_id:
-    description: SQL warehouse of the Genie space and the dashboard (needed when genie or dashboard is true)
-    default: ""
+    description: SQL warehouse of the Genie space and the dashboard (by default the warehouse named warehouse_name)
+    lookup:
+      warehouse: ${var.warehouse_name}
   genie_parent_path:
     description: Workspace folder of the Genie space
     default: /Workspace/Users/${workspace.current_user.userName}
