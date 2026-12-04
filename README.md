@@ -5,6 +5,7 @@ Different pieces of code related to doing cybersecurity on Databricks
 * [uc-udfs](uc-udfs/) - cybersecurity-related user-defined functions for Unity Catalog.
 * [vuln-info-ingest](vuln-info-ingest/) - ingestion of vulnerability data (CVE v5, GitHub advisories, OSV, CISA KEV, FIRST EPSS, MITRE CWE, MITRE ATT&CK, MITRE ATLAS) with Databricks Asset Bundles.
 * [lakewatch-sentinel-alerts-sync](lakewatch-sentinel-alerts-sync/) - synchronization of Lakewatch signals to Microsoft Sentinel with Lakeflow Declarative Pipelines and Databricks Asset Bundles.
+* [lakewatch-crowdstrike-sync](lakewatch-crowdstrike-sync/) - synchronization of Lakewatch signals and alerts to CrowdStrike Falcon Next-Gen SIEM with Lakeflow Declarative Pipelines and Databricks Asset Bundles.
 
 ## Source code/supporting materials for blog posts
 

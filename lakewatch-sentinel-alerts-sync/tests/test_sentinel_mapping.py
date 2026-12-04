@@ -3,7 +3,8 @@ from datetime import UTC, datetime
 
 import pytest
 from cyber_connectors.common import DateTimeJsonEncoder
-from sentinel_mapping import filter_new_signals, parse_start_from, to_sentinel_columns
+from pyspark.sql import functions as F
+from sentinel_mapping import dedupe_signals, filter_new_signals, parse_start_from, to_sentinel_columns
 
 SIGNALS_SCHEMA = (
     "signal_id string, catalog_id string, event_time timestamp, rule_id string, rule_name string, "
@@ -68,6 +69,19 @@ def test_parse_start_from_formats():
 def test_parse_start_from_rejects_garbage(value):
     with pytest.raises(ValueError, match="start_from must be an ISO 8601 timestamp"):
         parse_start_from(value)
+
+
+def test_dedupe_signals(spark_session):
+    """One row per signal_id: the view can return identical duplicates, and snapshot Auto CDC fails on them."""
+    df = signals_df(spark_session, [signal("dup"), signal("dup"), signal("linked"), signal("one")]).drop("_change_type")
+    # The same signal without an alert yet: the row with the alert wins
+    no_alert = (
+        signals_df(spark_session, [signal("linked")]).drop("_change_type").withColumn("alert_id", F.lit(None).cast("string"))
+    )
+    result = dedupe_signals(df.unionByName(no_alert))
+    assert ids(result) == ["dup", "linked", "one"]
+    assert result.filter("signal_id = 'linked'").first()["alert_id"] == "alert-linked"
+    assert result.columns == df.columns
 
 
 def test_filter_new_signals_inserts_only(spark_session):

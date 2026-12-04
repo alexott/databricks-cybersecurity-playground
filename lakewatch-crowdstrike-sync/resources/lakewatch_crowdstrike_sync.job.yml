@@ -1,0 +1,16 @@
+resources:
+  jobs:
+    lakewatch_crowdstrike_sync:
+      name: lakewatch_crowdstrike_sync
+      description: Push new Lakewatch signals and alerts to CrowdStrike Falcon Next-Gen SIEM
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure: ${var.notification_emails}
+      schedule:
+        quartz_cron_expression: ${var.schedule}
+        timezone_id: ${var.timezone}
+        pause_status: ${var.pause_status}
+      tasks:
+        - task_key: sync
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.lakewatch_crowdstrike_sync_pipeline.id}

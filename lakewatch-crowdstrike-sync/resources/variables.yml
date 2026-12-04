@@ -1,0 +1,72 @@
+variables:
+  lakewatch_catalog:
+    description: Lakewatch catalog (the one with the __lakewatch.signals view)
+  signals_table:
+    description: Lakewatch signals view
+    default: ${var.lakewatch_catalog}.__lakewatch.signals
+  workspace_url:
+    description: URL of this workspace (for the Lakewatch API and alert links); empty means detect it
+    default: ""
+  start_from:
+    description: >-
+      Forward only signals and alerts created at or after this ISO 8601 timestamp (UTC if no offset),
+      e.g. '2026-11-01' or '2026-11-01T10:00:00Z'; empty forwards all of them
+    default: ""
+  min_severity:
+    description: Forward only signals and alerts of this severity or higher (Informational, Low, Medium, High, Critical)
+    default: Informational
+  forward_signals:
+    description: Forward signals (true or false)
+    default: "true"
+  forward_alerts:
+    description: Forward alerts (true or false); needs the Lakewatch service principal secrets
+    default: "true"
+  alert_type:
+    description: Alerts to forward - security (from detection rules), system, or all
+    default: security
+  catalog:
+    description: Catalog of the pipeline schema
+  schema:
+    description: Schema of the signals mirror (created by the bundle)
+    default: lakewatch_crowdstrike_sync
+  secret_scope:
+    description: Secret scope with the HEC API key and the Lakewatch service principal credentials
+  hec_url:
+    description: >-
+      URL of the Falcon HEC data connector, ending in /services/collector,
+      e.g. https://<connector-id>.ingest.<region>.crowdstrike.com/services/collector
+  hec_key_name:
+    description: Secret key with the API key of the HEC data connector
+    default: crowdstrike-hec-key
+  hec_batch_size:
+    description: Events per HEC request
+    default: "200"
+  hec_max_payload_bytes:
+    description: Maximum size of a HEC request body in bytes
+    default: "1000000"
+  lakewatch_client_id_key:
+    description: >-
+      Secret key with the application (client) ID of a service principal that reads Lakewatch alerts;
+      empty uses the pipeline identity
+    default: ""
+  lakewatch_client_secret_key:
+    description: Secret key with the OAuth secret of that service principal; empty uses the pipeline identity
+    default: ""
+  connector_dependency:
+    description: >-
+      pip requirement for cyber-spark-data-connectors (needs the HEC auth_scheme option and the
+      lakewatch-alerts data source), or a path to a wheel in a volume
+    default: cyber-spark-data-connectors==0.0.11
+  schedule:
+    description: Quartz cron schedule of the sync job
+    default: "0 */15 * * * ?"
+  timezone:
+    description: Time zone of the schedule
+    default: UTC
+  pause_status:
+    description: PAUSED or UNPAUSED (the dev target sets PAUSED)
+    default: UNPAUSED
+  notification_emails:
+    description: Email addresses notified when the sync job fails
+    type: complex
+    default: []

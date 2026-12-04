@@ -11,6 +11,7 @@ collection rule, custom table, role assignment).
 
 ```
 <lakewatch_catalog>.__lakewatch.signals   view, batch read (full snapshot each update)
+   │  temporary view signals_snapshot: one row per signal_id
    │  dp.create_auto_cdc_from_snapshot_flow(keys=["signal_id"], stored_as_scd_type=1)
    ▼
 signals_mirror                            streaming table with change data feed, in <catalog>.<schema>
@@ -23,7 +24,10 @@ sentinel                                  ms-sentinel sink → DCE → DCR → L
 The signals view joins two internal tables, and a view with a join can't be read as a stream
 (`UNEXPECTED_OPERATOR_IN_STREAMING_VIEW`), while sinks accept only streaming flows. So the pipeline
 keeps a mirror of the view with snapshot Auto CDC, and streams the inserts from the mirror's change data
-feed to Sentinel: every signal is sent once, when it first appears in the view.
+feed to Sentinel: every signal is sent once, when it first appears in the view. The view can return the
+same signal twice (seen on a test catalog: 1 identical duplicate in about 40,000 rows), and snapshot Auto
+CDC fails on duplicate keys (`APPLY_CHANGES_FROM_SNAPSHOT_ERROR.DUPLICATE_KEY_VIOLATION`), so the snapshot
+keeps one row per `signal_id`, preferring a row with an `alert_id`.
 
 A job runs the pipeline on a schedule (every 15 minutes by default).
 

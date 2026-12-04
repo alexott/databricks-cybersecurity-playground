@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from pyspark.sql import DataFrame
+from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 # Lakewatch serializes the signal context as a flat JSON object with string values.
@@ -21,6 +21,16 @@ def parse_start_from(value: str) -> datetime | None:
     if ts.tzinfo is None:
         ts = ts.replace(tzinfo=UTC)
     return ts.astimezone(UTC)
+
+
+def dedupe_signals(signals: DataFrame) -> DataFrame:
+    """One row per signal_id, preferring a row with an alert_id.
+
+    The signals view can return the same signal more than once (seen on a test catalog: identical rows),
+    and snapshot Auto CDC fails on duplicate keys.
+    """
+    order = Window.partitionBy("signal_id").orderBy(F.col("alert_id").isNull(), F.col("alert_id"))
+    return signals.withColumn("_rn", F.row_number().over(order)).filter(F.col("_rn") == 1).drop("_rn")
 
 
 def filter_new_signals(changes: DataFrame, start_from: datetime | None) -> DataFrame:

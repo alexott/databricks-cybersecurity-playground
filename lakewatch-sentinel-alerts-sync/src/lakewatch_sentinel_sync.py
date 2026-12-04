@@ -1,14 +1,14 @@
 """Synchronization of Lakewatch signals to a Microsoft Sentinel (Log Analytics) custom table.
 
 The signals view (`<catalog>.__lakewatch.signals`) can't be read as a stream (it contains a join), so
-the pipeline keeps a mirror of it with snapshot Auto CDC and forwards the inserts of the mirror's
-change data feed to the `ms-sentinel` sink of cyber-spark-data-connectors.
+the pipeline keeps a mirror of it (one row per signal_id) with snapshot Auto CDC and forwards the
+inserts of the mirror's change data feed to the `ms-sentinel` sink of cyber-spark-data-connectors.
 """
 
 from cyber_connectors import MicrosoftSentinelDataSource
 from databricks.sdk.runtime import dbutils
 from pyspark import pipelines as dp
-from sentinel_mapping import filter_new_signals, parse_start_from, to_sentinel_columns
+from sentinel_mapping import dedupe_signals, filter_new_signals, parse_start_from, to_sentinel_columns
 
 signals_table = spark.conf.get("signals_table")
 lakewatch_catalog = spark.conf.get("lakewatch_catalog")
@@ -24,9 +24,15 @@ dp.create_streaming_table(
     table_properties={"delta.enableChangeDataFeed": "true"},
 )
 
+
+@dp.temporary_view(name="signals_snapshot", comment=f"{signals_table}, one row per signal_id")
+def signals_snapshot():
+    return dedupe_signals(spark.read.table(signals_table))
+
+
 dp.create_auto_cdc_from_snapshot_flow(
     target="signals_mirror",
-    source=signals_table,
+    source="signals_snapshot",
     keys=["signal_id"],
     stored_as_scd_type=1,
 )

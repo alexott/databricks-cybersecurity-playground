@@ -1,0 +1,31 @@
+# Databricks Asset Bundle for synchronization of Lakewatch signals and alerts to CrowdStrike Falcon Next-Gen SIEM.
+# See README.md for deployment instructions.
+bundle:
+  name: lakewatch_crowdstrike_sync
+  engine: direct
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - tests/**
+    - scripts/**
+    - .venv/**
+    - "**/__pycache__/**"
+
+targets:
+  dev:
+    # Resources are prefixed with '[dev <user>]'. The schedule sets pause_status explicitly,
+    # so development mode doesn't pause it: pause it here.
+    mode: development
+    default: true
+    variables:
+      pause_status: PAUSED
+
+  # lakewatch_catalog, catalog, secret_scope and hec_url are not committed: pass them with --var
+  # or put them in .databricks/bundle/prod/variable-overrides.json.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod

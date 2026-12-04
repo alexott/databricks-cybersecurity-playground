@@ -1,0 +1,33 @@
+resources:
+  pipelines:
+    lakewatch_crowdstrike_sync_pipeline:
+      name: lakewatch_crowdstrike_sync
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.lakewatch_crowdstrike_sync_schema.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      # Puts src/ on sys.path, so the pipeline file can import crowdstrike_mapping
+      root_path: ../src
+      libraries:
+        - file:
+            path: ../src/lakewatch_crowdstrike_sync.py
+      environment:
+        dependencies:
+          - ${var.connector_dependency}
+      configuration:
+        lakewatch_catalog: ${var.lakewatch_catalog}
+        signals_table: ${var.signals_table}
+        workspace_url: ${var.workspace_url}
+        start_from: ${var.start_from}
+        min_severity: ${var.min_severity}
+        forward_signals: ${var.forward_signals}
+        forward_alerts: ${var.forward_alerts}
+        alert_type: ${var.alert_type}
+        secret_scope: ${var.secret_scope}
+        hec_url: ${var.hec_url}
+        hec_key_name: ${var.hec_key_name}
+        hec_batch_size: ${var.hec_batch_size}
+        hec_max_payload_bytes: ${var.hec_max_payload_bytes}
+        lakewatch_client_id_key: ${var.lakewatch_client_id_key}
+        lakewatch_client_secret_key: ${var.lakewatch_client_secret_key}

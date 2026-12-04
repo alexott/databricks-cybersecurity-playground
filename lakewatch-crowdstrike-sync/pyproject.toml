@@ -1,0 +1,26 @@
+[project]
+name = "lakewatch-crowdstrike-sync"
+version = "0.1.0"
+description = "Synchronization of Lakewatch signals and alerts to CrowdStrike Falcon Next-Gen SIEM with a Lakeflow Declarative Pipeline."
+authors = [{ name = "Alex Ott", email = "alexott@gmail.com" }]
+requires-python = ">=3.11,<3.15"
+dependencies = []
+
+[dependency-groups]
+test = [
+    "pytest>=9.0.3,<10",
+    "pytest-spark>=0.8.0,<0.9",
+    "pyspark>=4.0.1",
+    # Needs the HEC auth_scheme option and the lakewatch-alerts data source (0.0.11)
+    "cyber-spark-data-connectors",
+    # scripts/send_test_event.py
+    "requests>=2.32,<3",
+]
+
+[tool.uv]
+package = false
+default-groups = "all"
+
+[tool.uv.sources]
+# Until cyber-spark-data-connectors 0.0.11 is on PyPI: a local checkout next to this repository
+cyber-spark-data-connectors = { path = "../../cyber-spark-data-connectors", editable = true }
