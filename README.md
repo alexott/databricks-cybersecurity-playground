@@ -14,6 +14,7 @@ Different pieces of code related to doing cybersecurity on Databricks
 * [blog-posts/cve-weakness-attack-graph](blog-posts/cve-weakness-attack-graph/) - source code for blog post "Ranking CVEs by ATT&CK mapping breadth".
 * [blog-posts/shared-component-blast-radius](blog-posts/shared-component-blast-radius/) - source code for blog post "Finding shared-component vulnerability families with GitHub Advisories and OSV".
 * [blog-posts/new-sql-functions-spark43](blog-posts/new-sql-functions-spark43/) - source code for blog post "New SQL functions for security analytics in Apache Spark 4.3".
+* [blog-posts/vulnerability-exposure-paths](blog-posts/vulnerability-exposure-paths/) - source code for blog post "Which vulnerabilities are on a path to the domain controller?".
 * [graph-analytics-blog](graph-analytics-blog/) - source code for blog post "Graph analytics for cybersecurity data in the lakehouse".
 * [threat-analyst-agentbricks](threat-analyst-agentbricks/) - an example of cybersecurity agent built on top of Databricks Agent Bricks.
 * [web-graph-analysis](web-graph-analysis/) - source code for blog post "Scoring and clustering domain indicators with the Common Crawl web graph".
