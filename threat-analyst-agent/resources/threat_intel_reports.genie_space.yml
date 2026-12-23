@@ -1,0 +1,15 @@
+resources:
+  genie_spaces:
+    threat_intel_reports:
+      title: threat-intel-reports
+      warehouse_id: ${var.warehouse_id}
+      parent_path: /Workspace/Users/${workspace.current_user.userName}
+      file_path: ../src/threat_intel_reports.geniespace.json
+      description: |-
+        Recent threat-intelligence reports (weekly bulletins, APT profiles, ransomware tracking, exploit summaries) from a UC volume.
+
+        **Capabilities:**
+        - Extract campaigns, threat actors, indicators of compromise, MITRE ATT&CK techniques, and CVEs, with the report and date
+
+        **Limitations:**
+        - Only the reports in the volume; no data about our environment

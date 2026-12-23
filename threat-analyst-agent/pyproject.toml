@@ -1,0 +1,22 @@
+[project]
+name = "threat-analyst-agent"
+version = "2.0.0"
+description = "Threat analyst built from Databricks Genie Agents, deployed with Declarative Automation Bundles"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "databricks-bundles==1.32.0",   # match the Databricks CLI version
+    "databricks-sdk",
+    "databricks-openai",
+    "pyyaml",
+    "pytest>=8.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

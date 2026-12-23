@@ -1,0 +1,97 @@
+bundle:
+  name: threat-analyst-agent
+  engine: direct
+
+python:
+  venv_path: .venv
+  mutators:
+    # Rewrite catalog/schema/table names (var.genie_table_mapping) and link sub-agents
+    # ({"resource": key} -> ${resources.genie_spaces.<key>.id}, var.genie_sub_agents_skip).
+    - 'genie_agent_retarget:retarget_genie_spaces'
+    # Fill MCP connections from var.mcp_connections (marker in the definition).
+    - 'mcp_mutator:add_mcp_connections'
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - notebooks/**
+    - analysis-examples/**
+    - tests/**
+
+variables:
+  warehouse_name:
+    description: SQL warehouse that runs the Genie queries.
+    default: "Lakewatch Warehouse"
+  warehouse_id:
+    lookup:
+      warehouse: ${var.warehouse_name}
+  ocsf_schema:
+    description: catalog.schema with the Lakewatch OCSF tables (authentication, process_activity, ...).
+    default: lwv2_aottdb.ocsf
+  vuln_schema:
+    description: catalog.schema with cves_v5, kev_vulnerabilities, epss_scores, osv_vulnerabilities.
+    default: cybersecurity.datasets
+  iocs_table:
+    description: catalog.schema.table with indicators of compromise (only for targets with the ioc-analysis agent).
+    default: cybersecurity.threatintel.iocs
+  docs_catalog:
+    description: Catalog of the document volumes.
+    default: cybersecurity
+  docs_schema:
+    description: Schema of the document volumes (must exist).
+    default: threatintel
+  mcp_connections:
+    description: UC MCP connection names that the threat-analyst agent can use (for example, an external threat-intel MCP).
+    type: complex
+    default: []
+  genie_sub_agents_skip:
+    description: Sub-agent resource keys that a target does not define.
+    type: complex
+    default: [ioc_analysis]
+  genie_table_mapping:
+    description: >-
+      Rewrite rules from the names in src/*.geniespace.json to the names of this target.
+      A key is a catalog, catalog.schema, or catalog.schema.table; the most specific rule wins.
+    type: complex
+    default:
+      lwv2_aottdb.ocsf: ${var.ocsf_schema}
+      cybersecurity.datasets: ${var.vuln_schema}
+      cybersecurity.threatintel.iocs: ${var.iocs_table}
+
+targets:
+  # Any workspace: no ioc-analysis agent. Set the variables to your names, for example
+  #   databricks bundle deploy -t default -p <profile> --var="ocsf_schema=main.ocsf"
+  default:
+    default: true
+    mode: development
+
+  # The authoring workspace, with the optional ioc-analysis agent.
+  az-alexott:
+    workspace:
+      profile: test
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      genie_sub_agents_skip: []
+      # Example external MCP: VirusTotal (https://ai.virustotal.com/mcp) as a Unity Gateway
+      # MCP service (read-only get_* tools) over a UC HTTP connection with bearer auth.
+      mcp_connections:
+        - cybersecurity.default.virustotal_mcp
+    resources:
+      genie_spaces:
+        # Optional: the IoC table exists only in this workspace.
+        ioc_analysis:
+          title: ioc-analysis
+          warehouse_id: ${var.warehouse_id}
+          parent_path: /Workspace/Users/${workspace.current_user.userName}
+          file_path: src/ioc_analysis.geniespace.json
+          description: |-
+            Indicators of compromise (IPs, domains, URLs, file hashes) from open threat-intelligence feeds: AlienVault OTX, abuse.ch URLhaus and MalwareBazaar, and others, with GeoIP, ASN, and registered-domain context.
+
+            **Capabilities:**
+            - Check whether an indicator, or a list of indicators, is known as malicious, with source and first/last seen
+            - Recent indicators by type, source, country, or ASN
+
+            **Limitations:**
+            - Only indicators from the loaded feeds; no live lookups

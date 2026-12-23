@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    load_documents:
+      name: threat-analyst-load-documents
+      tasks:
+        - task_key: copy_documents
+          environment_key: default
+          spark_python_task:
+            python_file: ../scripts/copy_documents.py
+            parameters:
+              - --src
+              - ${workspace.file_path}/docs/playbooks
+              - --dst
+              - /Volumes/${resources.volumes.ir_playbooks_docs.catalog_name}/${resources.volumes.ir_playbooks_docs.schema_name}/${resources.volumes.ir_playbooks_docs.name}
+              - --src
+              - ${workspace.file_path}/docs/ti-reports
+              - --dst
+              - /Volumes/${resources.volumes.threat_intel_reports_docs.catalog_name}/${resources.volumes.threat_intel_reports_docs.schema_name}/${resources.volumes.threat_intel_reports_docs.name}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"

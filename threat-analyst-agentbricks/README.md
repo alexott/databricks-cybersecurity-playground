@@ -1,4 +1,8 @@
-# Threat analyst agent built with the Databricks Agent Bricks
+# Deprecated: Threat analyst agent built with the Databricks Agent Bricks
+
+> [!IMPORTANT]
+> This implementation is deprecated - use [new one](../threat-analyst-agent)!
+
 
 This folder contains an example of cybersecurity agent built on top of Databricks Agent Bricks.  The code is a companion to the [blog post](https://alexott.blogspot.com/2026/07/building-agentic-cybersecurity.html).
 

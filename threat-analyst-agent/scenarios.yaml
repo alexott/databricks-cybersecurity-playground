@@ -1,0 +1,44 @@
+# Scenarios for scripts/ask_agent.py (Agent mode). `expect` lists the bundle keys of the
+# sub-agents the threat-analyst must call; keys that a target does not define are ignored.
+# Values (hosts, subjects) come from the SOC demo data in lwv2_aottdb.ocsf.
+scenarios:
+  - name: triage
+    question: >-
+      We just got an alert on host WIN-EP05. What do we know: recent suspicious activity in
+      the last 48 hours, any IoC matches for the external IPs or domains it talked to, and
+      what should I do first?
+    expect: [lakewatch_ocsf, ioc_analysis, ir_playbooks]
+
+  - name: ti_hunt
+    question: >-
+      Did anything from the latest Check Point threat intelligence bulletin actually appear
+      in our environment?
+    expect: [threat_intel_reports, lakewatch_ocsf]
+
+  - name: guided_ir
+    question: >-
+      We suspect a password spray against our accounts in the last 48 hours. Walk me
+      through the investigation.
+    expect: [ir_playbooks, lakewatch_ocsf]
+
+  - name: vuln_prioritization
+    question: >-
+      Which actively exploited CVEs are we exposed to right now? Give the top 10 with the
+      affected hosts and fixed versions, ranked by risk.
+    expect: [vulnerability_intel, lakewatch_ocsf]
+
+  - name: phishing
+    question: >-
+      A user reported the phishing email 'Urgent: Q4 Bonus Statement'. Walk me through the
+      response procedure, find the other recipients, and tell me whether anyone clicked the
+      link.
+    expect: [ir_playbooks, lakewatch_ocsf]
+
+  # Needs an external threat-intelligence MCP (for example VirusTotal, var.mcp_connections).
+  - name: mcp_enrichment
+    question: >-
+      Which external IPs did host WIN-EP05 connect to in the last 48 hours that are not
+      common cloud or SaaS providers? Check their reputation with the external
+      threat-intelligence tools.
+    expect: [lakewatch_ocsf]
+    expect_mcp: true   # skipped when the target has no MCP connections

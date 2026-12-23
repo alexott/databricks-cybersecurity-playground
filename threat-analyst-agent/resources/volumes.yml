@@ -1,0 +1,12 @@
+resources:
+  volumes:
+    ir_playbooks_docs:
+      catalog_name: ${var.docs_catalog}
+      schema_name: ${var.docs_schema}
+      name: ir_playbooks
+      comment: Incident response playbooks for the ir-playbooks Genie Agent.
+    threat_intel_reports_docs:
+      catalog_name: ${var.docs_catalog}
+      schema_name: ${var.docs_schema}
+      name: threat_intel_reports
+      comment: Threat intelligence reports for the threat-intel-reports Genie Agent.

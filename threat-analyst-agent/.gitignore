@@ -1,0 +1,4 @@
+/.venv/
+/.claude/
+.databricks/
+__pycache__/

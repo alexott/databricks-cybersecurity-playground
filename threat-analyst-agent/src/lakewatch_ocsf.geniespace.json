@@ -1,0 +1,1248 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "01f1fe00000000000000000000000001",
+        "question": [
+          "Which source IPs had the most failed logins in the last 24 hours?"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000002",
+        "question": [
+          "Show encoded PowerShell executions in the last 7 days"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000003",
+        "question": [
+          "Which hosts have high or critical detection findings this week?"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000004",
+        "question": [
+          "Who received the 'Urgent: Q4 Bonus Statement' email and who clicked the link?"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000005",
+        "question": [
+          "Which hosts are exposed to CVE-2026-33017 right now?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "lwv2_aottdb.ocsf.api_activity",
+        "description": [
+          "OCSF API Activity: cloud control-plane calls. Azure Activity Logs (current data) and AWS CloudTrail (2017-2020 only). Use for: RBAC role assignments, resource changes, suspicious API use. Actor: actor.user.name; operation: api.operation; resource: resources."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.authentication",
+        "description": [
+          "OCSF Authentication: logons and sign-ins from Microsoft Entra ID, Windows Security, Defender for Endpoint, CrowdStrike Falcon (and old AWS CloudTrail). status_id 1 = success, 2 = failure. Account: user.name. Source: src_endpoint.ip; target host: dst_endpoint.hostname or device.hostname. Entra fields: is_mfa, src_endpoint.location.country."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.authorize_session",
+        "description": [
+          "OCSF Authorize Session: Windows special privileges assigned to a new logon (event 4672). Use to find privileged logons. Account: user.name; host: device.hostname."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.detection_finding",
+        "description": [
+          "OCSF Detection Finding: alerts from Microsoft Defender for Endpoint and Defender for Cloud. Title: finding_info.title; severity / severity_id; host: device.hostname. Many titles name a CVE (for example 'Suspicious activity related to CVE-2024-38112 on WIN-EP19')."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.dhcp_activity",
+        "description": [
+          "OCSF DHCP Activity (Zeek): IP lease assignments. Use to map an IP address to a host (src_endpoint.hostname, src_endpoint.mac) at a point in time."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.dns_activity",
+        "description": [
+          "OCSF DNS Activity from CrowdStrike Falcon and Windows: query.hostname, rcode, device.hostname, src_endpoint.ip. Use for: domain IoC sweeps, rare domains, DGA-like names."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.email_activity",
+        "description": [
+          "OCSF Email Activity (Defender for Office 365): email.from, email.to (array), email.subject, direction (Inbound/Outbound/Intra-org). Use for: phishing recipients, exfiltration by forwarding."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.file_activity",
+        "description": [
+          "OCSF File System Activity from Defender for Endpoint, Windows (Sysmon) and CrowdStrike: file.name, file.path, file.hashes, actor.process.name, actor.user.name, device.hostname."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.group_management",
+        "description": [
+          "OCSF Group Management: group membership changes (Entra ID, Windows). group.name, user.name (member), actor.user.name (who made the change), activity_name."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.http_activity",
+        "description": [
+          "OCSF HTTP Activity: web requests from CrowdStrike Falcon and URL clicks from Defender for Office 365 (Safe Links). http_request.url.hostname, http_request.url.url_string, http_response.code, src_endpoint.ip, device.hostname, actor.user.name (clicks)."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.network_activity",
+        "description": [
+          "OCSF Network Activity from CrowdStrike Falcon, Defender for Endpoint and Windows: src_endpoint.ip, dst_endpoint.ip, dst_endpoint.port, connection_info.direction, actor.process.name, device.hostname. Byte counts are not populated."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.process_activity",
+        "description": [
+          "OCSF Process Activity from Windows (Sysmon/Security), Defender for Endpoint and CrowdStrike Falcon: process.name, process.cmd_line, process.parent_process.name, actor.user.name, device.hostname."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.script_activity",
+        "description": [
+          "OCSF Script Activity: PowerShell script block logging (Windows 4104). script.script_content, actor.user.name, device.hostname."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.user_management",
+        "description": [
+          "OCSF User Account Management (Entra ID audit, Windows, old AWS CloudTrail): Password Reset, Create, Update, Lock, Assign Roles, Disable/Enable MFA Factors, Add Programmatic Credentials. Target: user.name; actor: actor.user.name."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "lwv2_aottdb.ocsf.vulnerability_finding",
+        "description": [
+          "OCSF Vulnerability Finding: daily snapshots from Trivy (servers) and Defender Vulnerability Management (endpoints). vulnerabilities[0].cve.uid, vulnerabilities[0].affected_packages[0].name/version/fixed_in_version, severity, device.hostname. Use the latest day per host for current exposure."
+        ],
+        "column_configs": [
+          {
+            "column_name": "activity_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "class_name",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "enrichments",
+            "exclude": true
+          },
+          {
+            "column_name": "lw_meta",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_hash",
+            "exclude": true
+          },
+          {
+            "column_name": "raw_data_size",
+            "exclude": true
+          },
+          {
+            "column_name": "severity",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "status",
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "unmapped",
+            "exclude": true
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "01f1fe00000000000000000000000006",
+        "content": [
+          "## Data\n",
+          "These are Lakewatch tables normalized to OCSF 1.9 (one table per OCSF class). The SOC demo data covers the last ~50 days and is refreshed daily. AWS CloudTrail rows (in api_activity, authentication, user_management, group_management) are from 2017-2020; leave them out of recent-period questions unless the user asks for AWS.\n",
+          "Use metadata.product.name to tell sources apart (Microsoft Windows, Microsoft Defender for Endpoint, Crowdstrike Falcon, Microsoft Entra ID, Microsoft Defender for Office 365, Trivy, ...).\n",
+          "\n",
+          "## Time\n",
+          "- Filter and group on the `time` timestamp column.\n",
+          "- When the user gives no period, use the last 7 days and say so in the answer. \"Yesterday\" means the previous calendar day: date(time) = current_date() - 1. Always state the time range you used.\n",
+          "\n",
+          "## Entities\n",
+          "- Account in authentication, user_management, group_management: `user.name`. `actor.user.name` is the account that did the action (process, file, network, admin changes). Windows accounts look like `alice.suspect`; Entra accounts are UPNs like `david.ramirez@contoso.com`. Match a person on the part before '@' when you join the two.\n",
+          "- Host: `device.hostname`, lowercase FQDN such as `win-ep05.lab.local`. Users may type `WIN-EP05` or `win-ep05`; match case-insensitively on the first label.\n",
+          "- IP: `src_endpoint.ip` / `dst_endpoint.ip`. Internal ranges are 10.0.0.0/8.\n",
+          "- `observables` is an array of {name, type, value} with every IP, hostname, user, process, hash and domain of the event. For an indicator sweep, search `exists(observables, o -> o.value = '<indicator>')` in each relevant table.\n",
+          "\n",
+          "## Codes\n",
+          "- status_id: 1 = Success, 2 = Failure. severity_id: 1 Informational, 2 Low, 3 Medium, 4 High, 5 Critical.\n",
+          "- Encoded PowerShell: process.cmd_line ILIKE '%-enc%' (covers -enc and -EncodedCommand).\n",
+          "\n",
+          "## Answers\n",
+          "- Return only the columns that answer the question; limit lists to 50 rows unless asked.\n",
+          "- For \"top N\" questions use ORDER BY <measure> DESC LIMIT N (no RANK, so ties do not add rows), and leave out rows where the grouping key is NULL.\n",
+          "- For \"what happened on host/user X\" questions, give a time-ordered timeline across process_activity, network_activity, dns_activity, file_activity and authentication, with the source product.\n",
+          "- For exposure questions, use the latest snapshot day per host in vulnerability_finding.\n",
+          ""
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "01f1fe00000000000000000000000007",
+        "question": [
+          "Which source IPs had the most failed logins in the last 24 hours?"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  src_endpoint.ip AS source_ip,\n",
+          "  COUNT(*) AS failed_logins,\n",
+          "  COUNT(DISTINCT user.name) AS distinct_accounts\n",
+          "FROM lwv2_aottdb.ocsf.authentication\n",
+          "WHERE time >= current_timestamp() - INTERVAL 24 HOURS\n",
+          "  AND status_id = 2\n",
+          "  AND src_endpoint.ip IS NOT NULL\n",
+          "GROUP BY src_endpoint.ip\n",
+          "ORDER BY failed_logins DESC\n",
+          "LIMIT 20"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000008",
+        "question": [
+          "What is the login failure rate by account over the last 7 days?"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  user.name AS account,\n",
+          "  COUNT(*) AS attempts,\n",
+          "  COUNT_IF(status_id = 2) AS failures,\n",
+          "  ROUND(100.0 * COUNT_IF(status_id = 2) / COUNT(*), 2) AS failure_pct\n",
+          "FROM lwv2_aottdb.ocsf.authentication\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS\n",
+          "  AND user.name IS NOT NULL\n",
+          "GROUP BY user.name\n",
+          "HAVING COUNT(*) >= 5\n",
+          "ORDER BY failure_pct DESC, attempts DESC\n",
+          "LIMIT 50"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000009",
+        "question": [
+          "Show encoded PowerShell executions in the last 7 days"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  time,\n",
+          "  device.hostname AS host,\n",
+          "  actor.user.name AS account,\n",
+          "  process.parent_process.name AS parent,\n",
+          "  process.cmd_line AS command_line,\n",
+          "  metadata.product.name AS source\n",
+          "FROM lwv2_aottdb.ocsf.process_activity\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS\n",
+          "  AND process.name ILIKE 'powershell%'\n",
+          "  AND process.cmd_line ILIKE '%-enc%'\n",
+          "ORDER BY time DESC\n",
+          "LIMIT 50"
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000000a",
+        "question": [
+          "Give me a timeline of process and network activity on win-ep05 in the last 24 hours"
+        ],
+        "sql": [
+          "SELECT time, 'process' AS kind, actor.user.name AS account, process.name AS what, process.cmd_line AS detail, metadata.product.name AS source\n",
+          "FROM lwv2_aottdb.ocsf.process_activity\n",
+          "WHERE time >= current_timestamp() - INTERVAL 24 HOURS\n",
+          "  AND lower(split(device.hostname, '\\\\.')[0]) = 'win-ep05'\n",
+          "UNION ALL\n",
+          "SELECT time, 'network', actor.user.name, actor.process.name, concat(dst_endpoint.ip, ':', dst_endpoint.port), metadata.product.name\n",
+          "FROM lwv2_aottdb.ocsf.network_activity\n",
+          "WHERE time >= current_timestamp() - INTERVAL 24 HOURS\n",
+          "  AND lower(split(device.hostname, '\\\\.')[0]) = 'win-ep05'\n",
+          "ORDER BY time\n",
+          "LIMIT 200"
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000000b",
+        "question": [
+          "Who received the email 'Urgent: Q4 Bonus Statement' and who clicked a link?"
+        ],
+        "sql": [
+          "WITH rcpt AS (\n",
+          "  SELECT DISTINCT explode(email.to) AS recipient, email.from AS sender\n",
+          "  FROM lwv2_aottdb.ocsf.email_activity\n",
+          "  WHERE email.subject = 'Urgent: Q4 Bonus Statement'\n",
+          "),\n",
+          "clicks AS (\n",
+          "  SELECT actor.user.name AS recipient, min(time) AS first_click, any_value(http_request.url.url_string) AS url\n",
+          "  FROM lwv2_aottdb.ocsf.http_activity\n",
+          "  WHERE metadata.product.name = 'Microsoft Defender for Office 365'\n",
+          "  GROUP BY actor.user.name\n",
+          ")\n",
+          "SELECT r.recipient, r.sender, c.first_click, c.url\n",
+          "FROM rcpt r LEFT JOIN clicks c ON lower(r.recipient) = lower(c.recipient)\n",
+          "ORDER BY c.first_click NULLS LAST"
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000000c",
+        "question": [
+          "Which hosts have high or critical detection findings in the last 7 days?"
+        ],
+        "sql": [
+          "SELECT\n",
+          "  device.hostname AS host,\n",
+          "  finding_info.title AS title,\n",
+          "  severity,\n",
+          "  COUNT(*) AS findings,\n",
+          "  max(time) AS last_seen\n",
+          "FROM lwv2_aottdb.ocsf.detection_finding\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS\n",
+          "  AND severity_id >= 4\n",
+          "GROUP BY ALL\n",
+          "ORDER BY findings DESC\n",
+          "LIMIT 50"
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000000d",
+        "question": [
+          "Which hosts are currently exposed to CVE-2026-33017?"
+        ],
+        "sql": [
+          "WITH latest AS (\n",
+          "  SELECT device.hostname AS host, max(date(time)) AS day\n",
+          "  FROM lwv2_aottdb.ocsf.vulnerability_finding\n",
+          "  GROUP BY device.hostname\n",
+          ")\n",
+          "SELECT DISTINCT\n",
+          "  v.device.hostname AS host,\n",
+          "  v.vulnerabilities[0].affected_packages[0].name AS package,\n",
+          "  v.vulnerabilities[0].affected_packages[0].version AS version,\n",
+          "  v.vulnerabilities[0].affected_packages[0].fixed_in_version AS fixed_in,\n",
+          "  v.severity,\n",
+          "  v.metadata.product.name AS scanner\n",
+          "FROM lwv2_aottdb.ocsf.vulnerability_finding v\n",
+          "JOIN latest l ON v.device.hostname = l.host AND date(v.time) = l.day\n",
+          "WHERE v.vulnerabilities[0].cve.uid = 'CVE-2026-33017'"
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000000e",
+        "question": [
+          "Was the IP 10.4.119.82 seen in network, DNS or authentication events in the last 7 days?"
+        ],
+        "sql": [
+          "SELECT 'network_activity' AS table_name, COUNT(*) AS events, min(time) AS first_seen, max(time) AS last_seen\n",
+          "FROM lwv2_aottdb.ocsf.network_activity\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS AND exists(observables, o -> o.value = '10.4.119.82')\n",
+          "UNION ALL\n",
+          "SELECT 'dns_activity', COUNT(*), min(time), max(time)\n",
+          "FROM lwv2_aottdb.ocsf.dns_activity\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS AND exists(observables, o -> o.value = '10.4.119.82')\n",
+          "UNION ALL\n",
+          "SELECT 'authentication', COUNT(*), min(time), max(time)\n",
+          "FROM lwv2_aottdb.ocsf.authentication\n",
+          "WHERE time >= current_timestamp() - INTERVAL 7 DAYS AND exists(observables, o -> o.value = '10.4.119.82')"
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "id": "01f1fe0000000000000000000000000f",
+        "left": {
+          "identifier": "lwv2_aottdb.ocsf.authentication"
+        },
+        "right": {
+          "identifier": "lwv2_aottdb.ocsf.process_activity"
+        },
+        "sql": [
+          "authentication.device.hostname = process_activity.device.hostname",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_MANY--"
+        ],
+        "comment": [
+          "Logons and processes on the same host"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000010",
+        "left": {
+          "identifier": "lwv2_aottdb.ocsf.process_activity"
+        },
+        "right": {
+          "identifier": "lwv2_aottdb.ocsf.network_activity"
+        },
+        "sql": [
+          "process_activity.device.hostname = network_activity.device.hostname",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_MANY--"
+        ],
+        "comment": [
+          "Processes and connections on the same host"
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000011",
+        "left": {
+          "identifier": "lwv2_aottdb.ocsf.detection_finding"
+        },
+        "right": {
+          "identifier": "lwv2_aottdb.ocsf.vulnerability_finding"
+        },
+        "sql": [
+          "detection_finding.device.hostname = vulnerability_finding.device.hostname",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_MANY--"
+        ],
+        "comment": [
+          "Alerts and vulnerabilities on the same host"
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "filters": [
+        {
+          "id": "01f1fe00000000000000000000000012",
+          "sql": [
+            "lwv2_aottdb.ocsf.authentication.status_id = 2"
+          ],
+          "display_name": "Failed logins"
+        },
+        {
+          "id": "01f1fe00000000000000000000000013",
+          "sql": [
+            "lwv2_aottdb.ocsf.detection_finding.severity_id >= 4"
+          ],
+          "display_name": "High or critical findings"
+        },
+        {
+          "id": "01f1fe00000000000000000000000014",
+          "sql": [
+            "lwv2_aottdb.ocsf.process_activity.process.cmd_line ILIKE '%-enc%'"
+          ],
+          "display_name": "Encoded PowerShell"
+        }
+      ],
+      "measures": [
+        {
+          "id": "01f1fe00000000000000000000000015",
+          "alias": "login_failure_pct",
+          "display_name": "Login failure rate (%)",
+          "sql": [
+            "ROUND(100.0 * COUNT_IF(lwv2_aottdb.ocsf.authentication.status_id = 2) / NULLIF(COUNT(*), 0), 2)"
+          ]
+        }
+      ]
+    }
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "01f1fe00000000000000000000000016",
+        "question": [
+          "Which 10 accounts had the most failed logins in the past 7 days?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT user.name AS account, COUNT(*) AS failed_logins FROM lwv2_aottdb.ocsf.authentication WHERE time >= current_timestamp() - INTERVAL 7 DAYS AND status_id = 2 AND user.name IS NOT NULL GROUP BY user.name ORDER BY failed_logins DESC LIMIT 10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000017",
+        "question": [
+          "How many detection findings per severity were there in the last 30 days?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT severity, COUNT(*) AS findings FROM lwv2_aottdb.ocsf.detection_finding WHERE time >= current_timestamp() - INTERVAL 30 DAYS GROUP BY severity ORDER BY findings DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000018",
+        "question": [
+          "Top 10 process names by execution count yesterday"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT process.name, COUNT(*) AS executions FROM lwv2_aottdb.ocsf.process_activity WHERE date(time) = current_date() - 1 AND process.name IS NOT NULL GROUP BY process.name ORDER BY executions DESC LIMIT 10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe00000000000000000000000019",
+        "question": [
+          "Which users ran encoded PowerShell commands in the last 7 days, and on which hosts?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT actor.user.name AS account, device.hostname AS host, COUNT(*) AS executions FROM lwv2_aottdb.ocsf.process_activity WHERE time >= current_timestamp() - INTERVAL 7 DAYS AND process.name ILIKE 'powershell%' AND process.cmd_line ILIKE '%-enc%' AND actor.user.name IS NOT NULL GROUP BY ALL ORDER BY executions DESC"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001a",
+        "question": [
+          "How many accounts had MFA factors disabled in the last 30 days?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT COUNT(DISTINCT user.name) AS accounts FROM lwv2_aottdb.ocsf.user_management WHERE time >= current_timestamp() - INTERVAL 30 DAYS AND activity_name = 'Disable MFA Factors'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001b",
+        "question": [
+          "Top 10 destination ports for outbound connections yesterday"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT dst_endpoint.port, COUNT(*) AS connections FROM lwv2_aottdb.ocsf.network_activity WHERE date(time) = current_date() - 1 AND connection_info.direction = 'Outbound' AND dst_endpoint.port IS NOT NULL GROUP BY dst_endpoint.port ORDER BY connections DESC LIMIT 10"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001c",
+        "question": [
+          "How many distinct hosts have critical vulnerability findings in the latest scan?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH latest AS (SELECT device.hostname AS host, max(date(time)) AS day FROM lwv2_aottdb.ocsf.vulnerability_finding GROUP BY device.hostname) SELECT COUNT(DISTINCT v.device.hostname) AS hosts FROM lwv2_aottdb.ocsf.vulnerability_finding v JOIN latest l ON v.device.hostname = l.host AND date(v.time) = l.day WHERE v.severity = 'Critical'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001d",
+        "question": [
+          "How many distinct recipients got the email with subject 'Urgent: Q4 Bonus Statement'?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT COUNT(DISTINCT r) AS recipients FROM (SELECT explode(email.to) AS r FROM lwv2_aottdb.ocsf.email_activity WHERE email.subject = 'Urgent: Q4 Bonus Statement')"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001e",
+        "question": [
+          "How many group membership changes were there in the last 7 days, per group and activity?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT group.name, activity_name, COUNT(*) AS changes FROM lwv2_aottdb.ocsf.group_management WHERE time >= current_timestamp() - INTERVAL 7 DAYS GROUP BY ALL ORDER BY changes DESC LIMIT 50"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "01f1fe0000000000000000000000001f",
+        "question": [
+          "Top 10 queried domains yesterday"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT query.hostname AS domain, COUNT(*) AS queries FROM lwv2_aottdb.ocsf.dns_activity WHERE date(time) = current_date() - 1 AND query.hostname IS NOT NULL GROUP BY query.hostname ORDER BY queries DESC LIMIT 10"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

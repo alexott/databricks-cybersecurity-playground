@@ -1,0 +1,15 @@
+resources:
+  genie_spaces:
+    ir_playbooks:
+      title: ir-playbooks
+      warehouse_id: ${var.warehouse_id}
+      parent_path: /Workspace/Users/${workspace.current_user.userName}
+      file_path: ../src/ir_playbooks.geniespace.json
+      description: |-
+        Incident response playbooks and investigation guides from a UC volume.
+
+        **Capabilities:**
+        - Step-by-step investigation, containment, eradication, and recovery procedures, with the playbook and section
+
+        **Limitations:**
+        - Procedures only; no data about our environment

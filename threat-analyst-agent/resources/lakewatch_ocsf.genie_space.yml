@@ -1,0 +1,19 @@
+resources:
+  genie_spaces:
+    lakewatch_ocsf:
+      title: lakewatch-ocsf
+      warehouse_id: ${var.warehouse_id}
+      parent_path: /Workspace/Users/${workspace.current_user.userName}
+      file_path: ../src/lakewatch_ocsf.geniespace.json
+      description: |-
+        Security telemetry from Lakewatch, normalized to OCSF 1.9: logons, processes, network, DNS, HTTP, email, files, cloud API calls, account and group changes, detection findings, and vulnerability findings from Windows, Defender, CrowdStrike, Entra ID, Trivy, and Azure.
+
+        **Capabilities:**
+        - Timelines of what a user or host did in a time window
+        - Failed-login, encoded-PowerShell, phishing-recipient, and click analysis
+        - Indicator sweeps over the observables of each event (IP, domain, hash, user, host)
+        - Current vulnerability exposure per host and CVE
+
+        **Limitations:**
+        - Only the data in these tables; no external threat intelligence
+        - Network byte counts are not populated

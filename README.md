@@ -17,5 +17,5 @@ Different pieces of code related to doing cybersecurity on Databricks
 * [blog-posts/nearest-join-vulnerability-matching](blog-posts/nearest-join-vulnerability-matching/) - source code for blog post "Matching vulnerability records with NEAREST BY joins on Databricks".
 * [blog-posts/vulnerability-exposure-paths](blog-posts/vulnerability-exposure-paths/) - source code for blog post "Which vulnerabilities are on a path to the domain controller?".
 * [graph-analytics-blog](graph-analytics-blog/) - source code for blog post "Graph analytics for cybersecurity data in the lakehouse".
-* [threat-analyst-agentbricks](threat-analyst-agentbricks/) - an example of cybersecurity agent built on top of Databricks Agent Bricks.
+* [threat-analyst-agent](threat-analyst-agentbricks/) - an example of cybersecurity agent built on top of Databricks Genie Agents.
 * [web-graph-analysis](web-graph-analysis/) - source code for blog post "Scoring and clustering domain indicators with the Common Crawl web graph".

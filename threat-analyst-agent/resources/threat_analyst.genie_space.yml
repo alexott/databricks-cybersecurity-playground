@@ -1,0 +1,19 @@
+resources:
+  genie_spaces:
+    threat_analyst:
+      title: threat-analyst
+      warehouse_id: ${var.warehouse_id}
+      parent_path: /Workspace/Users/${workspace.current_user.userName}
+      file_path: ../src/threat_analyst.geniespace.json
+      description: |-
+        A SOC analyst agent that investigates alerts, hunts for threats, and assesses vulnerability exposure. It asks specialist agents: our Lakewatch telemetry (OCSF), public vulnerability intelligence (CVE, KEV, EPSS, OSV), threat-intelligence reports, incident response playbooks, and (where available) indicator-of-compromise feeds.
+
+        **Capabilities:**
+        - Triage a host, user, or alert with a timeline, indicator reputation, and first response steps
+        - Hunt for indicators from the latest threat reports in our telemetry
+        - Guided investigations that follow a playbook step by step
+        - Rank actively exploited CVEs with our internal exposure
+
+        **Limitations:**
+        - Use Agent mode: chat mode does not use sub-agents or documents
+        - Cannot take actions (isolate hosts, disable accounts); it recommends them
